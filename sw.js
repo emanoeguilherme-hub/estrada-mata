@@ -1,5 +1,5 @@
-const C='mata-v27',F=['./','index.html','intro_variant.mp4','manifest.webmanifest','icon-180.png','icon-512.png'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
+const C='mata-v28',F=['./','index.html','intro_variant.mp4','manifest.webmanifest','icon-180.png','icon-512.png'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith((async()=>{
  const hit=await caches.match(e.request.url,{ignoreSearch:true});if(!hit)return fetch(e.request);
