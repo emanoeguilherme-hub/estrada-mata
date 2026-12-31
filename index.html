@@ -11712,49 +11712,109 @@ h.onchange=()=>{cfg.hour=Number(h.value);window.hour27=cfg.hour;store();};
 return{houseMat,cfg,state:()=>({waterLevel,refl:U.reflOn.value,failed})};
 })();
 
-// ===== V28: suporte a controle (Gamepad API, layout padrao) =====
+// ===== V29: controle configuravel (Gamepad API, layout padrao) =====
 {
+const NAMES=['A / ✕','B / ○','X / □','Y / △','LB / L1','RB / R1','LT / L2','RT / R2','Back / Select','Start','Analógico esq. (apertar)','Analógico dir. (apertar)','Direcional ↑','Direcional ↓','Direcional ←','Direcional →','Botão central'];
+// [id, nome, grupo, botao de fabrica]
+const ACTIONS=[
+ ['enter','Entrar / sair','Geral',0],['view','Trocar visão','Geral',3],['motor','Ligar motor','Geral',9],['map','Mapa','Geral',8],
+ ['run','Correr','A pé',5],
+ ['up','Levantar lâmina / concha','Máquinas',5],['down','Baixar lâmina / concha','Máquinas',4],['tiltA','Inclinar para um lado','Máquinas',2],['tiltB','Inclinar para o outro','Máquinas',1],['acc','Acelerar / frente','Máquinas',7],['rev','Ré','Máquinas',6],
+ ['swingL','Girar torre (esq.)','Escavadeira',4],['swingR','Girar torre (dir.)','Escavadeira',5],['boomUp','Subir lança','Escavadeira',7],['boomDown','Descer lança','Escavadeira',6]
+];
+const KEY='wpg-pad29';
+const factory=()=>({map:Object.fromEntries(ACTIONS.map(a=>[a[0],a[3]])),swap:false,invX:false,invY:false});
+let cfg=factory();
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');Object.assign(cfg.map,s.map||{});for(const k of ['swap','invX','invY'])cfg[k]=!!s[k];}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}};
+const pad=()=>[...(navigator.getGamepads?.()||[])].find(p=>p&&p.connected);
+const isDown=(g,i)=>(g.buttons[i]?.value||0)>.35||!!g.buttons[i]?.pressed;
+
+// ---------- tela de configuracao ----------
+const css=document.createElement('style');
+css.textContent='#pad29{position:fixed;inset:0;z-index:100;background:#0e1913f5;color:#eef3e8;font:14px system-ui,sans-serif;overflow:auto;padding:14px;-webkit-overflow-scrolling:touch}#pad29[hidden]{display:none}#pad29 .box{max-width:520px;margin:0 auto}#pad29 h3{margin:14px 0 6px;font-size:13px;color:#b9d0b3;text-transform:uppercase}#pad29 button,#openPad29{background:#213429;color:#eef3e8;border:1px solid #8fa58a;border-radius:10px;padding:10px 12px;font:inherit}#pad29 .row{display:flex;justify-content:space-between;width:100%;margin:4px 0;text-align:left}#pad29 .row.wait{background:#6a5a1e;border-color:#ffd52b}#pad29 label{display:block;margin:8px 0}#pad29 .top{position:sticky;top:-14px;background:#0e1913;padding:8px 0;display:flex;gap:8px;justify-content:space-between}#openPad29{margin:6px 0}';
+document.head.append(css);
+const screen=document.createElement('div');screen.id='pad29';screen.hidden=true;document.body.append(screen);
+for(const t of ['pointerdown','keydown','click'])screen.addEventListener(t,e=>e.stopPropagation());
+let wait=null,armed=false,heldBtn=-1,heldAt=0,msg='';
+const info=()=>screen.querySelector('#info29');
+const say=t=>{msg=t;const i=info();if(i&&i.textContent!==t)i.textContent=t;};
+function draw(){
+ let h='<div class="box"><div class="top"><button id="reset29">Restaurar de fábrica</button><button id="close29">Fechar</button></div><p id="info29"></p>',group='';
+ for(const [id,name,g] of ACTIONS){if(g!==group){group=g;h+='<h3>'+g+'</h3>';}h+='<button class="row'+(wait===id?' wait':'')+'" data-a="'+id+'"><span>'+name+'</span><b>'+(NAMES[cfg.map[id]]||('Botão '+cfg.map[id]))+'</b></button>';}
+ h+='<h3>Analógicos</h3><label><input type="checkbox" data-o="swap"'+(cfg.swap?' checked':'')+'> Trocar esquerdo com direito</label><label><input type="checkbox" data-o="invX"'+(cfg.invX?' checked':'')+'> Inverter câmera para os lados</label><label><input type="checkbox" data-o="invY"'+(cfg.invY?' checked':'')+'> Inverter câmera para cima e baixo</label><p>Na escavadeira, o analógico da câmera move o braço e a caçamba.</p></div>';
+ screen.innerHTML=h;
+ info().textContent=msg||'Clique na ação e depois segure o botão do controle que você quer.';
+ screen.querySelector('#close29').onclick=()=>{screen.hidden=true;wait=null;};
+ screen.querySelector('#reset29').onclick=()=>{cfg=factory();wait=null;msg='Botões de fábrica restaurados.';store();draw();};
+ for(const b of screen.querySelectorAll('[data-a]'))b.onclick=()=>{wait=b.dataset.a;armed=false;heldBtn=-1;msg=pad()?'Agora segure o botão do controle por 1 segundo...':'Controle não encontrado. Ligue o controle e aperte um botão.';draw();};
+ for(const c of screen.querySelectorAll('[data-o]'))c.onchange=()=>{cfg[c.dataset.o]=c.checked;store();};
+}
+function open(){wait=null;msg='';screen.hidden=false;draw();}
+function assign(id,button){
+ const groupOf=k=>ACTIONS.find(a=>a[0]===k)[2],g=groupOf(id),old=cfg.map[id];
+ for(const [other,,og] of ACTIONS)if(other!==id&&cfg.map[other]===button&&(og===g||og==='Geral'||g==='Geral'))cfg.map[other]=old;
+ cfg.map[id]=button;store();
+}
+function capture(g,now){
+ if(!wait)return;
+ if(!g){say('Controle não encontrado. Ligue o controle e aperte um botão.');return;}
+ const i=g.buttons.findIndex((_,k)=>isDown(g,k));
+ if(!armed){if(i<0){armed=true;say('Agora segure o botão do controle por 1 segundo...');}return;}
+ if(i<0){heldBtn=-1;return;}
+ if(i!==heldBtn){heldBtn=i;heldAt=now;say('Continue segurando: '+(NAMES[i]||i));return;}
+ if(now-heldAt>=900){const id=wait;wait=null;assign(id,i);msg='Pronto! Salvo: '+(NAMES[i]||i);draw();}
+}
+const opener=(parent)=>{const b=document.createElement('button');b.type='button';b.id='openPad29';b.textContent='🎮 Configurar controle';b.onclick=e=>{e.preventDefault();e.stopPropagation();open();};parent.append(b);return b;};
+const shadowLabel=document.querySelector('#shadows')?.closest('label');
+if(shadowLabel){const w=document.createElement('div');shadowLabel.after(w);opener(w);}
+const panel=document.querySelector('#panel27');if(panel){const b=opener(panel);b.removeAttribute('id');}
+
+// ---------- leitura do controle ----------
 const owned=new Set();let prev=[],last=performance.now(),seen=false;
 const tip=document.createElement('div');tip.style.cssText='position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:60;background:#213429ee;color:#eef3e8;border-radius:10px;padding:8px 14px;font:13px system-ui;display:none';document.body.append(tip);
-const say=t=>{tip.textContent=t;tip.style.display='block';clearTimeout(say.t);say.t=setTimeout(()=>tip.style.display='none',4000);};
-addEventListener('gamepadconnected',()=>say('Controle conectado'));
+const toast=t=>{tip.textContent=t;tip.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>tip.style.display='none',4000);};
+addEventListener('gamepadconnected',()=>toast('Controle conectado'));
 const dz=n=>Math.abs(n||0)<.25?0:n;
 function loop(now){
  requestAnimationFrame(loop);
  const dt=Math.min(.1,(now-last)/1000);last=now;
- const g=[...(navigator.getGamepads?.()||[])].find(p=>p&&p.connected);
- const want=new Set();
- if(g&&gameStarted){
-  if(!seen){seen=true;say('Controle conectado');}
-  const b=i=>(g.buttons[i]?.value||0)>.35||!!g.buttons[i]?.pressed,hit=i=>b(i)&&!prev[i];
-  const lx=dz(g.axes[0]),ly=dz(g.axes[1]),rx=dz(g.axes[2]),ry=dz(g.axes[3]);
-  const exc=!walking130&&vehicle===2,truckLike=!walking130&&vehicle===1;
-  const add=(c,k)=>{if(c)want.add(k)};
-  add(ly<-.35||(!exc&&!truckLike&&b(12)),'w');add(ly>.35||(!exc&&!truckLike&&b(13)),'s');add(lx<-.35||(!exc&&b(14)),'a');add(lx>.35||(!exc&&b(15)),'d');
+ const g=pad(),want=new Set();
+ if(!screen.hidden){capture(g,now);prev=g?g.buttons.map((_,i)=>isDown(g,i)):[];}
+ else if(g&&gameStarted){
+  if(!seen){seen=true;toast('Controle conectado');}
+  const m=cfg.map,b=i=>isDown(g,i),on=a=>b(m[a]),hit=a=>on(a)&&!prev[m[a]];
+  const o=cfg.swap?2:0,c=cfg.swap?0:2;
+  const lx=dz(g.axes[o]),ly=dz(g.axes[o+1]),rx=dz(g.axes[c]),ry=dz(g.axes[c+1]);
+  const exc=!walking130&&vehicle===2,truck29=!walking130&&vehicle===1;
+  // direcional so vale para movimento se o botao nao estiver em uso por uma acao
+  const used=new Set(ACTIONS.filter(a=>a[2]==='Geral'||a[2]===(walking130?'A pé':exc?'Escavadeira':'Máquinas')).map(a=>m[a[0]]));
+  const dpad=i=>!used.has(i)&&b(i);
+  const add=(v,k)=>{if(v)want.add(k)};
+  add(ly<-.35||(!exc&&!truck29&&dpad(12)),'w');add(ly>.35||(!exc&&!truck29&&dpad(13)),'s');add(lx<-.35||(!exc&&dpad(14)),'a');add(lx>.35||(!exc&&dpad(15)),'d');
   let cx=rx,cy=ry;
-  if(exc){ // escavadeira: direito = braco e cacamba, LB/RB = giro, LT/RT = lanca
+  if(exc){
    add(ry<-.35,'ArrowUp');add(ry>.35,'ArrowDown');add(rx>.35,'ArrowRight');add(rx<-.35,'ArrowLeft');
-   add(b(4),'q');add(b(5),'e');add(b(7),'r');add(b(6),'f');
-   cx=(b(15)?1:0)-(b(14)?1:0);cy=(b(13)?1:0)-(b(12)?1:0);
-  }else if(walking130){add(b(5)||b(7),'shift');}
-  else{
-   add(b(5),'e');add(b(4),'q');add(b(2),'j');add(b(1),'k');
-   add(b(7),'w');add(b(6),'s');
-  }
+   add(on('swingL'),'q');add(on('swingR'),'e');add(on('boomUp'),'r');add(on('boomDown'),'f');
+   cx=(dpad(15)?1:0)-(dpad(14)?1:0);cy=(dpad(13)?1:0)-(dpad(12)?1:0);
+  }else if(walking130){add(on('run'),'shift');}
+  else{add(on('up'),'e');add(on('down'),'q');add(on('tiltA'),'j');add(on('tiltB'),'k');add(on('acc'),'w');add(on('rev'),'s');}
+  if(cfg.invX)cx=-cx;if(cfg.invY)cy=-cy;
   if(cx||cy){manual280=performance.now()+1400;
    if(first){fpYaw+=cx*dt*2.2;if(walking130)az-=cx*dt*2.2;fpPitch=T.MathUtils.clamp(fpPitch-cy*dt*1.6,-1.2,1.2);}
    else{az-=cx*dt*2.2;el=T.MathUtils.clamp(el+cy*dt*1.2,.08,1.25);}}
-  if(hit(0))buttonInteract130();
-  if(hit(3))toggleView();
-  if(hit(9))toggleMotor73();
-  if(hit(8))toggleMap();
-  if(!walking130&&!exc&&(hit(12)||hit(13))&&truckLike)cmd238(!!hit(12));
+  if(hit('enter'))buttonInteract130();
+  if(hit('view'))toggleView();
+  if(hit('motor'))toggleMotor73();
+  if(hit('map'))toggleMap();
+  if(truck29){const up=dpad(12),dn=dpad(13);if((up&&!prev[12])||(dn&&!prev[13]))cmd238(up);}
   prev=g.buttons.map((_,i)=>b(i));
  }else prev=[];
  for(const k of want){keys[k]=true;owned.add(k);}
  for(const k of [...owned])if(!want.has(k)){keys[k]=false;owned.delete(k);}
 }
 requestAnimationFrame(loop);
+window.pad29={open,get cfg(){return cfg}};
 }
 
 clock.start();requestAnimationFrame(pump);onresize=()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.setPixelRatio(ratio11());r.setSize(innerWidth,innerHeight)};
