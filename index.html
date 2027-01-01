@@ -11797,7 +11797,8 @@ function loop(now){
    add(ry<-.35,'ArrowUp');add(ry>.35,'ArrowDown');add(rx>.35,'ArrowRight');add(rx<-.35,'ArrowLeft');
    add(on('swingL'),'q');add(on('swingR'),'e');add(on('boomUp'),'r');add(on('boomDown'),'f');
    cx=(dpad(15)?1:0)-(dpad(14)?1:0);cy=(dpad(13)?1:0)-(dpad(12)?1:0);
-  }else if(walking130){add(on('run'),'shift');}
+  }else if(window.moto33?.riding){add(on('acc'),'w');add(on('rev'),'s');add(on('run'),'shift');}
+  else if(walking130){add(on('run'),'shift');}
   else{add(on('up'),'e');add(on('down'),'q');add(on('tiltA'),'j');add(on('tiltB'),'k');add(on('acc'),'w');add(on('rev'),'s');}
   if(cfg.invX)cx=-cx;if(cfg.invY)cy=-cy;
   if(cx||cy){manual280=performance.now()+1400;
@@ -11837,6 +11838,133 @@ make(document.querySelector('#openPad29')?.parentElement);
 make(document.querySelector('#panel27'));
 label();
 for(const t of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(t,()=>{label();setTimeout(()=>dispatchEvent(new Event('resize')),200);});
+}
+
+// ===== V33: moto de trilha =====
+{
+const build=l=>coloredGeometry152(l);
+const cyl=new T.CylinderGeometry(1,1,1,8),cube=new T.BoxGeometry(1,1,1),tire=new T.TorusGeometry(.3,.085,6,16),hubR=new T.TorusGeometry(.225,.018,5,16);
+const ORANGE=0xe8641b,BLACK=0x1c1c1e,METAL=0x9aa0a6,DARK=0x3d4046,WHITE=0xf1efe8;
+const tube=(c,a,b,r)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),d=B.clone().sub(A),len=d.length(),e=new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize()));return[cyl,c,A.add(B).multiplyScalar(.5).toArray(),[r,len,r],[e.x,e.y,e.z]];};
+const wheelList=[[tire,BLACK,[0,0,0],[1,1,1]],[hubR,METAL,[0,0,0],[1,1,1]],[cyl,DARK,[0,0,0],[.06,.13,.06],[Math.PI/2,0,0]]];
+for(let i=0;i<6;i++)wheelList.push([cube,METAL,[0,0,0],[.44,.012,.012],[0,0,i*Math.PI/6]]);
+for(let i=0;i<14;i++){const a=i/14*Math.PI*2;wheelList.push([cube,0x2b2b2d,[Math.cos(a)*.385,Math.sin(a)*.385,0],[.035,.07,.17],[0,0,a-Math.PI/2]]);} // cravos do pneu
+const wheelGeo=build(wheelList);
+const frameGeo=build([
+ tube(ORANGE,[.42,.92,0],[-.18,.5,0],.035),tube(ORANGE,[.42,.92,0],[-.42,.84,0],.035),tube(ORANGE,[-.18,.5,0],[-.42,.84,0],.03),
+ tube(DARK,[-.16,.48,.09],[-.7,.4,.09],.028),tube(DARK,[-.16,.48,-.09],[-.7,.4,-.09],.028),tube(METAL,[-.38,.8,.1],[-.6,.45,.1],.03),
+ [cube,DARK,[.05,.54,0],[.34,.28,.2]],[cyl,METAL,[.1,.72,0],[.11,.14,.11],[0,0,-.25]],[cyl,METAL,[.02,.5,0],[.13,.24,.13],[Math.PI/2,0,0]],[cube,METAL,[.04,.36,0],[.46,.05,.22]],
+ [cube,ORANGE,[.18,.94,0],[.42,.2,.27],[0,0,-.1]],[cube,ORANGE,[.34,.78,.14],[.3,.24,.03],[0,0,-.5]],[cube,ORANGE,[.34,.78,-.14],[.3,.24,.03],[0,0,-.5]],[cyl,BLACK,[.2,1.06,0],[.04,.03,.04]],
+ [cube,BLACK,[-.27,.96,0],[.62,.09,.2],[0,0,.04]],[cube,ORANGE,[-.7,.96,0],[.38,.04,.22],[0,0,.22]],[cube,WHITE,[-.45,.8,.125],[.3,.18,.02],[0,0,.15]],[cube,WHITE,[-.45,.8,-.125],[.3,.18,.02],[0,0,.15]],
+ tube(METAL,[.16,.62,.14],[-.18,.62,.16],.03),tube(METAL,[-.18,.62,.16],[-.48,.78,.16],.03),tube(DARK,[-.48,.78,.16],[-.82,.86,.16],.055),
+ tube(METAL,[-.08,.38,-.22],[-.08,.38,.22],.022)]);
+const frontGeo=build([ // relativo ao eixo de direcao
+ tube(METAL,[0,0,.11],[.26,-.62,.11],.03),tube(METAL,[0,0,-.11],[.26,-.62,-.11],.03),tube(ORANGE,[.13,-.31,.11],[.26,-.62,.11],.042),tube(ORANGE,[.13,-.31,-.11],[.26,-.62,-.11],.042),
+ [cube,ORANGE,[.24,-.17,0],[.46,.035,.18],[0,0,-.08]],[cube,ORANGE,[.07,.06,0],[.05,.24,.22],[0,0,.22]],[cube,WHITE,[.102,.07,0],[.02,.13,.15],[0,0,.22]],
+ tube(DARK,[0,0,0],[-.04,.2,0],.03),tube(METAL,[-.04,.2,-.34],[-.04,.2,.34],.02),tube(BLACK,[-.04,.2,.23],[-.04,.2,.36],.033),tube(BLACK,[-.04,.2,-.36],[-.04,.2,-.23],.033)]);
+const part=(g,p)=>{const m=new T.Mesh(g,ruralColorMat152);m.castShadow=true;p.add(m);return m;};
+const bike=new T.Group(),body=new T.Group();bike.name='Moto_Trilha';bike.add(body);part(frameGeo,body);
+const rear=part(wheelGeo,body);rear.position.set(-.68,.4,0);
+const fork=new T.Group();fork.position.set(.44,1.0,0);body.add(fork);part(frontGeo,fork);const front=part(wheelGeo,fork);front.position.set(.26,-.6,0);
+scene.add(bike);
+
+const S={riding:false,x:0,z:0,y:0,h:0,v:0,vy:0,air:false,lean:0,pitch:0,map:'',spin:0};
+const groundAt=(px,pz)=>Math.max(surface132(px,pz,false),houseFloor263(px,pz));
+function park(px,pz,h){S.x=px;S.z=pz;S.h=h;S.v=S.vy=0;S.air=false;S.y=groundAt(px,pz);S.lean=0;S.pitch=0;bike.position.set(px,S.y,pz);bike.rotation.set(0,h,0,'YZX');body.rotation.x=.12;body.position.z=0;}
+function bring(){for(const [dx,dz] of [[1.6,0],[-1.6,0],[0,1.6],[0,-1.6],[2.4,2.4]])if(walkAllowed130(x+dx,z+dz)){park(x+dx,z+dz,heading);return;}park(x+1.4,z,heading);}
+
+// ---------- som do motor ----------
+let snd=null;
+function engine(on,rpm){
+ if(typeof ac==='undefined'||!ac)return;
+ if(!snd){if(!on)return;const o=ac.createOscillator(),o2=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';o2.type='square';f.type='lowpass';g.gain.value=0;o.connect(f);o2.connect(f);f.connect(g);g.connect(ac.destination);o.start();o2.start();snd={o,o2,f,g};}
+ const t=ac.currentTime,hz=38+rpm*95;snd.o.frequency.setTargetAtTime(hz,t,.06);snd.o2.frequency.setTargetAtTime(hz*.503,t,.06);snd.f.frequency.setTargetAtTime(350+rpm*1500,t,.08);snd.g.gain.setTargetAtTime(on?.035+rpm*.04:0,t,.08);
+}
+
+function mount(){S.riding=true;S.v=0;x=S.x;z=S.z;heading=walkYaw130=S.h;near130=null;resetInputs123();body.rotation.x=0;}
+function dismount(){
+ if(!S.riding)return;S.riding=false;S.v=0;S.y=groundAt(S.x,S.z);park(S.x,S.z,S.h);engine(false,0);
+ for(const s of [1,-1]){const px=S.x+Math.sin(S.h)*s*1.0,pz=S.z+Math.cos(S.h)*s*1.0;if(walkAllowed130(px,pz)){x=px;z=pz;break;}}
+ man130.rotation.set(0,S.h,0);walkYaw130=S.h;man130.position.set(x,groundAt(x,z),z);poseMan130('walk',0,0);
+}
+const near=()=>walking130&&!climb130&&!S.riding&&Math.hypot(x-S.x,z-S.z)<2.3;
+const interact=buttonInteract130;
+buttonInteract130=function(){
+ if(!gameStarted)return;
+ if(S.riding){if(Math.abs(S.v)<4&&!S.air)dismount();return;}
+ if(near()&&!near130){mount();return;}
+ interact();
+};
+
+const seat=new T.Vector3();
+function ride(dt){
+ let steer=Number(!!(keys.d||keys.ArrowRight))-Number(!!(keys.a||keys.ArrowLeft))+joyX,gas=Number(!!(keys.w||keys.ArrowUp))-Number(!!(keys.s||keys.ArrowDown))+joyY;
+ steer=T.MathUtils.clamp(steer,-1,1);gas=T.MathUtils.clamp(gas,-1,1);if(Math.abs(steer)<.12)steer=0;
+ const turbo=!!(keys.shift||keys.Shift||runHeld216),top=turbo?17:11.5;
+ const fx=Math.cos(S.h),fz=-Math.sin(S.h),slope=(groundAt(x+fx*.7,z+fz*.7)-groundAt(x-fx*.7,z-fz*.7))/1.4;
+ if(!S.air){
+  if(gas>.08){S.v+=(S.v<0?13:(turbo?9:6.5)*gas)*dt;}
+  else if(gas<-.08){S.v+=(S.v>0?13*gas:2.5*gas)*dt;}
+  else S.v-=Math.sign(S.v)*Math.min(Math.abs(S.v),2.2*dt);
+  S.v-=T.MathUtils.clamp(slope,-.8,.8)*5*dt;
+ }
+ S.v=T.MathUtils.clamp(S.v,-2.2,Math.max(top,S.v-8*dt));
+ const grip=S.air?.25:1,rate=2.5*Math.min(1,Math.abs(S.v)/2.5)/(1+Math.abs(S.v)*.07);
+ S.h-=steer*rate*grip*Math.sign(S.v||1)*dt;
+ // movimento em passos curtos para nao atravessar obstaculos
+ const dist=S.v*dt,n=Math.max(1,Math.ceil(Math.abs(dist)/.2));
+ for(let i=0;i<n;i++){const dx=Math.cos(S.h)*dist/n,dz=-Math.sin(S.h)*dist/n,nose=S.v>=0?.6:-.6;
+  if(walkAllowed130(x+dx+Math.cos(S.h)*nose,z+dz-Math.sin(S.h)*nose)&&walkAllowed130(x+dx,z+dz)){x+=dx;z+=dz;}
+  else{S.v*=-.15;break;}}
+ // salto: quando o chao cai mais rapido que a gravidade
+ const gy=groundAt(x,z);
+ if(!S.air){const rise=(gy-S.y)/Math.max(dt,.001),vy=S.vy-9.8*dt;
+  if(S.y+vy*dt>gy+.06&&Math.abs(S.v)>4){S.air=true;S.vy=vy;S.y+=vy*dt;}else{S.vy+=(T.MathUtils.clamp(rise,-6,6)-S.vy)*Math.min(1,dt*14);S.y=gy;}}
+ else{S.vy-=9.8*dt;S.y+=S.vy*dt;if(S.y<=gy){if(S.vy<-6)S.v*=.65;S.air=false;S.y=gy;S.vy=0;}}
+ S.x=x;S.z=z;heading=walkYaw130=S.h;
+ S.lean+=(steer*Math.min(1,Math.abs(S.v)/9)*.5-S.lean)*Math.min(1,dt*7);
+ const pitchT=S.air?T.MathUtils.clamp(S.vy*.06+gas*.12,-.45,.5):Math.atan(slope);
+ S.pitch+=(pitchT-S.pitch)*Math.min(1,dt*(S.air?4:12));
+ S.spin-=S.v*dt/.4;rear.rotation.z=front.rotation.z=S.spin;fork.rotation.y=-steer*.35/(1+Math.abs(S.v)*.12);
+ bike.position.set(x,S.y,z);bike.rotation.set(0,S.h,S.pitch,'YZX');body.rotation.x=S.lean;
+ // piloto sentado
+ bike.updateMatrixWorld(true);poseMan130('seat');
+ torso130.rotation.z=-.38;for(const a of manArms130){a.arm.rotation.z=1.22;a.elbow.rotation.z=.28;}
+ seat.set(-.25,.93,0);body.localToWorld(seat);man130.position.copy(seat);body.getWorldQuaternion(man130.quaternion);man130.visible=!first;
+ engine(true,Math.min(1,Math.abs(S.v)/top*.8+(gas>0?gas*.25:0)));
+ // mundo e camera
+ v=turnRate=0;stream();projection103();updateFleet130(false,dt);
+ if(performance.now()>manual280&&Math.abs(S.v)>.6){const back=Math.atan2(-Math.cos(S.h),Math.sin(S.h));az+=Math.atan2(Math.sin(back-az),Math.cos(back-az))*Math.min(1,dt*3);}
+ const ty=S.y+1.15;
+ if(first){const f=S.h;cam.position.set(x-Math.cos(f)*.1,S.y+1.62,z+Math.sin(f)*.1);cam.lookAt(x+Math.cos(f)*6,S.y+1.3+Math.sin(S.pitch)*6,z-Math.sin(f)*6);}
+ else{const d=Math.max(4.2,Math.min(dist_(),9))+Math.abs(S.v)*.08,e=Math.max(.36,Math.min(el,.9));
+  let cx=x+Math.sin(az)*Math.cos(e)*d,cz=z+Math.cos(az)*Math.cos(e)*d,cy=Math.max(ty+Math.sin(e)*d,height(cx,cz)+.4);
+  if(x>-34&&x<-10&&Math.abs(z+17)<14){cx=Math.max(-33.6,cx);cz=T.MathUtils.clamp(cz,-30.5,-3.5);cy=Math.min(cy,10.15);}
+  cam.position.set(cx,cy,cz);cam.lookAt(x,ty,z);}
+ if(ac){const t=ac.currentTime;updateRealMotor70(t,0,0,0,false,false,0,0);if(gain)gain.gain.setTargetAtTime(0,t,.15);for(const k of ['diesel','tracks','hydraulic','soil'])if(layers[k])layers[k].gain.setTargetAtTime(0,t,.12);}
+ refreshMotor73();updateSmoke146(dt);updateBananas149(dt);updateFragments(dt);updateMud118(dt);animateRural(dt);updateWorld152(dt);settleBucket117(dt);updateLogs(dt);missionFrame(dt);refreshWater(dt);
+ const msg='Moto de trilha • '+Math.round(Math.abs(S.v)*3.6)+' km/h';if(status.textContent!==msg)status.textContent=msg;
+ updateInteract130();interact130.hidden=true;mode130.textContent='Moto';weatherFrame(dt);cab280(dt);spatial71();drawMap(dt);fogCenter.value.set(x,0,z);updateFakeShadows196();renderRural215();
+}
+const dist_=()=>dist;
+
+// ---------- botoes ----------
+const btn=document.createElement('button');btn.id='moto33';btn.type='button';btn.hidden=true;document.body.append(btn);btn.onclick=()=>buttonInteract130();
+const css=document.createElement('style');css.textContent='#moto33{position:fixed;z-index:42;left:50%;bottom:22px;transform:translateX(-50%);padding:13px 18px;background:#e8641bee;color:#fff;border:2px solid #ffd3ae;border-radius:14px;font:800 15px system-ui,sans-serif;box-shadow:0 4px 14px #0008}#moto33[hidden]{display:none}';document.head.append(css);
+const panel=document.querySelector('#panel27');if(panel){const b=document.createElement('button');b.type='button';b.className='full30';b.textContent='🏍 Trazer a moto';b.onclick=()=>{if(walking130&&!climb130&&!S.riding){bring();panel.hidden=true;}};panel.append(b);}
+function ui(){
+ const show=gameStarted&&(S.riding?Math.abs(S.v)<4&&!S.air:near()&&!near130);
+ if(btn.hidden===show)btn.hidden=!show;const t=S.riding?'Descer da moto':'🏍 Montar na moto';if(btn.textContent!==t)btn.textContent=t;
+}
+const walk=walkFrame130;
+walkFrame130=function(dt){
+ if(S.map!==worldMap190){S.riding=false;S.map=worldMap190;bring();}
+ if(S.riding&&(climb130||Math.hypot(x-S.x,z-S.z)>3)){S.riding=false;man130.rotation.set(0,walkYaw130,0);park(S.x,S.z,S.h);engine(false,0);} // teleporte/desbugar
+ if(S.riding)ride(dt);else{walk(dt);S.y=groundAt(S.x,S.z);bike.position.y=S.y;}
+ ui();
+};
+setInterval(()=>{if(!S.riding||!walking130||document.hidden){if(snd)engine(false,0);}if(!walking130){btn.hidden=true;if(S.riding){S.riding=false;park(S.x,S.z,S.h);}}},250);
+window.moto33={get riding(){return S.riding},state:S,bring,mount,dismount};
 }
 
 clock.start();requestAnimationFrame(pump);onresize=()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.setPixelRatio(ratio11());r.setSize(innerWidth,innerHeight)};
@@ -11885,8 +12013,8 @@ window.wpgBoot154.ready(startGame154);
 #eye32{position:fixed;z-index:45;top:8px;left:calc(50% + 48px);display:none;padding:7px 10px;background:#213429e0;color:#eef3e8;border:1px solid #8fa58a;border-radius:10px;font:13px system-ui,sans-serif}
 body.game-ui123 #eye32{display:block}
 body.game-ui123.hud32-1 #eye32,body.game-ui123.hud32-2 #eye32{opacity:.35}
-body.game-ui123.hud32-1>*:not(canvas):not(script):not(style):not(#menu):not(#intro251):not(#vehicleFade251):not(#sceneFade258):not(#pad29):not(#edit246):not(#eye32):not(#eye32tip):not(#wpgBoot154):not(#joy):not(#toolJoy):not(#drivePad124):not(#toolPad124):not(#excLeft125):not(#excRight125):not(#truckWheel150):not(#truckPedals150):not(#run216):not(#tilt88):not(#interact130):not(#motorButton155):not(#hydMode),body.game-ui123.hud32-2>*:not(canvas):not(script):not(style):not(#menu):not(#intro251):not(#vehicleFade251):not(#sceneFade258):not(#pad29):not(#edit246):not(#eye32):not(#eye32tip):not(#wpgBoot154):not(#joy):not(#toolJoy):not(#drivePad124):not(#toolPad124):not(#excLeft125):not(#excRight125):not(#truckWheel150):not(#truckPedals150):not(#run216):not(#tilt88):not(#interact130):not(#motorButton155):not(#hydMode){visibility:hidden!important;opacity:0!important;pointer-events:none!important}
-body.game-ui123.hud32-2>:is(#joy,#toolJoy,#drivePad124,#toolPad124,#excLeft125,#excRight125,#truckWheel150,#truckPedals150,#run216,#tilt88,#interact130,#motorButton155,#hydMode),body.game-ui123.hud32-2>:is(#joy,#toolJoy,#drivePad124,#toolPad124,#excLeft125,#excRight125,#truckWheel150,#truckPedals150,#run216,#tilt88,#interact130,#motorButton155,#hydMode) *{opacity:0!important}</style><script>(()=>{const menu=document.getElementById('menu');if(menu){const side=document.createElement('div');side.id='side31';for(const d of menu.querySelectorAll('.menu155Details'))side.append(d);menu.append(side);}
+body.game-ui123.hud32-1>*:not(canvas):not(script):not(style):not(#menu):not(#intro251):not(#vehicleFade251):not(#sceneFade258):not(#pad29):not(#edit246):not(#eye32):not(#eye32tip):not(#wpgBoot154):not(#joy):not(#toolJoy):not(#drivePad124):not(#toolPad124):not(#excLeft125):not(#excRight125):not(#truckWheel150):not(#truckPedals150):not(#run216):not(#tilt88):not(#interact130):not(#motorButton155):not(#moto33):not(#hydMode),body.game-ui123.hud32-2>*:not(canvas):not(script):not(style):not(#menu):not(#intro251):not(#vehicleFade251):not(#sceneFade258):not(#pad29):not(#edit246):not(#eye32):not(#eye32tip):not(#wpgBoot154):not(#joy):not(#toolJoy):not(#drivePad124):not(#toolPad124):not(#excLeft125):not(#excRight125):not(#truckWheel150):not(#truckPedals150):not(#run216):not(#tilt88):not(#interact130):not(#motorButton155):not(#moto33):not(#hydMode){visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+body.game-ui123.hud32-2>:is(#joy,#toolJoy,#drivePad124,#toolPad124,#excLeft125,#excRight125,#truckWheel150,#truckPedals150,#run216,#tilt88,#interact130,#motorButton155,#moto33,#hydMode),body.game-ui123.hud32-2>:is(#joy,#toolJoy,#drivePad124,#toolPad124,#excLeft125,#excRight125,#truckWheel150,#truckPedals150,#run216,#tilt88,#interact130,#motorButton155,#moto33,#hydMode) *{opacity:0!important}</style><script>(()=>{const menu=document.getElementById('menu');if(menu){const side=document.createElement('div');side.id='side31';for(const d of menu.querySelectorAll('.menu155Details'))side.append(d);menu.append(side);}
 const b=document.createElement('button');b.id='eye32';b.type='button';document.body.append(b);
 const names=['👁 HUD','👁 Controles','👁 Oculto'];let m=0;try{m=Number(localStorage.getItem('wpg-hud32'))%3||0}catch(e){}
 const set=n=>{m=n;document.body.classList.remove('hud32-1','hud32-2');if(m)document.body.classList.add('hud32-'+m);b.textContent=names[m];try{localStorage.setItem('wpg-hud32',m)}catch(e){}};
