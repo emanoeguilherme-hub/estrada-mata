@@ -11849,24 +11849,37 @@ for(const t of ['fullscreenchange','webkitfullscreenchange'])document.addEventLi
 {
 const build=l=>coloredGeometry152(l);
 const cyl=new T.CylinderGeometry(1,1,1,8),cube=new T.BoxGeometry(1,1,1),tire=new T.TorusGeometry(.3,.085,6,16),hubR=new T.TorusGeometry(.225,.018,5,16);
-const ORANGE=0xe8641b,BLACK=0x1c1c1e,METAL=0x9aa0a6,DARK=0x3d4046,WHITE=0xf1efe8;
+const RED=0xcc0f1a,BLACK=0x1c1c1e,METAL=0x9aa0a6,DARK=0x3d4046,WHITE=0xf1efe8;
 const tube=(c,a,b,r)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),d=B.clone().sub(A),len=d.length(),e=new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize()));return[cyl,c,A.add(B).multiplyScalar(.5).toArray(),[r,len,r],[e.x,e.y,e.z]];};
-const wheelList=[[tire,BLACK,[0,0,0],[1,1,1]],[hubR,METAL,[0,0,0],[1,1,1]],[cyl,DARK,[0,0,0],[.06,.13,.06],[Math.PI/2,0,0]]];
+const wheelList=[[tire,BLACK,[0,0,0],[1,1,1]],[hubR,BLACK,[0,0,0],[1,1,1]],[cyl,DARK,[0,0,0],[.06,.13,.06],[Math.PI/2,0,0]]];
 for(let i=0;i<6;i++)wheelList.push([cube,METAL,[0,0,0],[.44,.012,.012],[0,0,i*Math.PI/6]]);
 for(let i=0;i<14;i++){const a=i/14*Math.PI*2;wheelList.push([cube,0x2b2b2d,[Math.cos(a)*.385,Math.sin(a)*.385,0],[.035,.07,.17],[0,0,a-Math.PI/2]]);} // cravos do pneu
 const wheelGeo=build(wheelList);
 const frameGeo=build([
- tube(ORANGE,[.42,.92,0],[-.18,.5,0],.035),tube(ORANGE,[.42,.92,0],[-.42,.84,0],.035),tube(ORANGE,[-.18,.5,0],[-.42,.84,0],.03),
- tube(DARK,[-.16,.48,.09],[-.7,.4,.09],.028),tube(DARK,[-.16,.48,-.09],[-.7,.4,-.09],.028),tube(METAL,[-.38,.8,.1],[-.6,.45,.1],.03),
- [cube,DARK,[.05,.54,0],[.34,.28,.2]],[cyl,METAL,[.1,.72,0],[.11,.14,.11],[0,0,-.25]],[cyl,METAL,[.02,.5,0],[.13,.24,.13],[Math.PI/2,0,0]],[cube,METAL,[.04,.36,0],[.46,.05,.22]],
- [cube,ORANGE,[.18,.94,0],[.42,.2,.27],[0,0,-.1]],[cube,ORANGE,[.34,.78,.14],[.3,.24,.03],[0,0,-.5]],[cube,ORANGE,[.34,.78,-.14],[.3,.24,.03],[0,0,-.5]],[cyl,BLACK,[.2,1.06,0],[.04,.03,.04]],
- [cube,BLACK,[-.27,.96,0],[.62,.09,.2],[0,0,.04]],[cube,ORANGE,[-.7,.96,0],[.38,.04,.22],[0,0,.22]],[cube,WHITE,[-.45,.8,.125],[.3,.18,.02],[0,0,.15]],[cube,WHITE,[-.45,.8,-.125],[.3,.18,.02],[0,0,.15]],
- tube(METAL,[.16,.62,.14],[-.18,.62,.16],.03),tube(METAL,[-.18,.62,.16],[-.48,.78,.16],.03),tube(DARK,[-.48,.78,.16],[-.82,.86,.16],.055),
- tube(METAL,[-.08,.38,-.22],[-.08,.38,.22],.022)]);
+ // quadro de aluminio e balanca
+ tube(METAL,[.42,.92,0],[-.14,.52,.07],.04),tube(METAL,[.42,.92,0],[-.14,.52,-.07],.04),tube(METAL,[.42,.92,0],[.2,.38,0],.03),tube(METAL,[.2,.38,0],[-.14,.4,0],.03),tube(METAL,[-.14,.52,0],[-.14,.38,0],.04),
+ tube(METAL,[-.14,.52,0],[-.55,.86,0],.025),tube(METAL,[-.14,.5,.1],[-.68,.4,.1],.036),tube(METAL,[-.14,.5,-.1],[-.68,.4,-.1],.036),
+ tube(0xc9a227,[-.24,.82,0],[-.36,.46,0],.028),tube(RED,[-.27,.74,0],[-.33,.56,0],.055),
+ // motor
+ [cube,DARK,[.06,.5,0],[.34,.24,.2]],[cyl,METAL,[.12,.7,0],[.1,.18,.1],[0,0,-.22]],[cube,DARK,[.15,.82,0],[.17,.08,.17],[0,0,-.22]],[cyl,DARK,[.01,.48,0],[.13,.25,.13],[Math.PI/2,0,0]],[cyl,METAL,[.01,.48,.135],[.07,.02,.07],[Math.PI/2,0,0]],[cube,BLACK,[.06,.34,0],[.44,.04,.2]],
+ // tanque, abas do radiador e banco comprido e reto
+ [cube,RED,[.17,.95,0],[.34,.17,.23],[0,0,-.16]],[cube,BLACK,[.22,1.05,0],[.2,.05,.12],[0,0,-.16]],
+ [cube,RED,[.34,.86,.15],[.34,.2,.03],[0,0,.38]],[cube,RED,[.34,.86,-.15],[.34,.2,.03],[0,0,.38]],[cube,RED,[.38,.68,.14],[.14,.26,.03],[0,0,-.28]],[cube,RED,[.38,.68,-.14],[.14,.26,.03],[0,0,-.28]],
+ [cube,WHITE,[.34,.87,.168],[.22,.045,.008],[0,0,.38]],[cube,WHITE,[.34,.87,-.168],[.22,.045,.008],[0,0,.38]],
+ [cube,BLACK,[-.24,.975,0],[.7,.085,.17]],[cube,BLACK,[.08,1.02,0],[.18,.06,.14],[0,0,.35]],
+ // rabeta alta e plaquetas brancas
+ [cube,RED,[-.58,.91,0],[.34,.07,.22],[0,0,.14]],[cube,RED,[-.82,.98,0],[.28,.035,.17],[0,0,.3]],[cube,RED,[-.4,.84,.115],[.3,.1,.02],[0,0,.2]],[cube,RED,[-.4,.84,-.115],[.3,.1,.02],[0,0,.2]],
+ [cube,WHITE,[-.56,.8,.125],[.3,.17,.018],[0,0,.3]],[cube,WHITE,[-.56,.8,-.125],[.3,.17,.018],[0,0,.3]],
+ // escapamento e pedaleiras
+ tube(METAL,[.18,.66,.13],[.28,.52,.15],.028),tube(METAL,[.28,.52,.15],[-.12,.62,.16],.028),tube(METAL,[-.12,.62,.16],[-.44,.76,.16],.03),tube(METAL,[-.44,.76,.16],[-.8,.86,.16],.062),tube(BLACK,[-.8,.86,.16],[-.88,.885,.16],.05),
+ tube(BLACK,[-.08,.38,-.22],[-.08,.38,.22],.022)]);
 const frontGeo=build([ // relativo ao eixo de direcao
- tube(METAL,[0,0,.11],[.26,-.62,.11],.03),tube(METAL,[0,0,-.11],[.26,-.62,-.11],.03),tube(ORANGE,[.13,-.31,.11],[.26,-.62,.11],.042),tube(ORANGE,[.13,-.31,-.11],[.26,-.62,-.11],.042),
- [cube,ORANGE,[.24,-.17,0],[.46,.035,.18],[0,0,-.08]],[cube,ORANGE,[.07,.06,0],[.05,.24,.22],[0,0,.22]],[cube,WHITE,[.102,.07,0],[.02,.13,.15],[0,0,.22]],
- tube(DARK,[0,0,0],[-.04,.2,0],.03),tube(METAL,[-.04,.2,-.34],[-.04,.2,.34],.02),tube(BLACK,[-.04,.2,.23],[-.04,.2,.36],.033),tube(BLACK,[-.04,.2,-.36],[-.04,.2,-.23],.033)]);
+ tube(0xc9a227,[0,0,.11],[.14,-.34,.11],.043),tube(0xc9a227,[0,0,-.11],[.14,-.34,-.11],.043),tube(METAL,[.13,-.31,.11],[.26,-.62,.11],.028),tube(METAL,[.13,-.31,-.11],[.26,-.62,-.11],.028),
+ [cube,RED,[.17,-.36,.125],[.07,.4,.035],[0,0,.43]],[cube,RED,[.17,-.36,-.125],[.07,.4,.035],[0,0,.43]],
+ // paralama alto e carenagem com numero
+ [cube,RED,[.22,-.11,0],[.38,.035,.2],[0,0,-.06]],[cube,RED,[.46,-.145,0],[.16,.03,.14],[0,0,-.28]],
+ [cube,RED,[.08,.05,0],[.05,.2,.24],[0,0,.24]],[cube,WHITE,[.11,.055,0],[.02,.14,.18],[0,0,.24]],
+ tube(DARK,[0,0,0],[-.04,.2,0],.03),tube(METAL,[-.04,.2,-.34],[-.04,.2,.34],.02),tube(RED,[-.04,.235,-.09],[-.04,.235,.09],.032),tube(BLACK,[-.04,.2,.23],[-.04,.2,.36],.033),tube(BLACK,[-.04,.2,-.36],[-.04,.2,-.23],.033)]);
 const part=(g,p)=>{const m=new T.Mesh(g,ruralColorMat152);m.castShadow=true;p.add(m);return m;};
 const bike=new T.Group(),body=new T.Group();bike.name='Moto_Trilha';bike.add(body);part(frameGeo,body);
 const rear=part(wheelGeo,body);rear.position.set(-.68,.4,0);
@@ -11914,7 +11927,7 @@ function reachGrip(a){
 // bracos e luvas vistos em primeira pessoa
 const fpArms=new T.Group();fpArms.visible=false;body.add(fpArms);
 const mat=c=>new T.MeshLambertMaterial({color:c});
-const limbGeo=new T.CylinderGeometry(.8,1,1,8),ball=new T.SphereGeometry(1,8,6),shirt=mat(0x4f6f45),skin=mat(0xb57b57),glove=mat(0x232325),cuff=mat(0xe8641b);
+const limbGeo=new T.CylinderGeometry(.8,1,1,8),ball=new T.SphereGeometry(1,8,6),shirt=mat(0x4f6f45),skin=mat(0xb57b57),glove=mat(0x232325),cuff=mat(0xcc0f1a);
 const limbs=[-1,1].map(side=>{const m=(g,k)=>{const o=new T.Mesh(g,k);o.frustumCulled=false;fpArms.add(o);return o;};return{side,up:m(limbGeo,shirt),joint:m(ball,shirt),low:m(limbGeo,skin),wrist:m(limbGeo,cuff),hand:m(ball,glove)};});
 const Y=new T.Vector3(0,1,0);
 function stick(o,a,b,r){const d=b.clone().sub(a),len=d.length();o.position.copy(a).addScaledVector(d,.5);o.scale.set(r,len,r);o.quaternion.setFromUnitVectors(Y,d.divideScalar(len));}
@@ -11928,6 +11941,13 @@ function dismount(){
  if(!S.riding)return;release();S.riding=false;S.v=0;S.y=groundAt(S.x,S.z);park(S.x,S.z,S.h);engine(false,0);
  for(const s of [1,-1]){const px=S.x+Math.sin(S.h)*s*1.0,pz=S.z+Math.cos(S.h)*s*1.0;if(walkAllowed130(px,pz)){x=px;z=pz;break;}}
  man130.rotation.set(0,S.h,0);walkYaw130=S.h;man130.position.set(x,groundAt(x,z),z);poseMan130('walk',0,0);
+}
+function bikeAllowed(nx,nz){
+ const rise=groundAt(nx,nz)-groundAt(x,z);if(rise>.85||rise<-3)return false;
+ if(shedCollision134(box134(x,z,0,.19,-.19,.19),box134(nx,nz,0,.19,-.19,.19))||treeBodyBlock136(4,x,z,0,nx,nz,0,treeDt136))return false;
+ const a=box134(x,z,0,.19,-.19,.19),b=box134(nx,nz,0,.19,-.19,.19);
+ if(borderCollision152(a,b)||houseCollision263([{...a,bottom:height(x,z),top:height(x,z)+1.65}],[{...b,bottom:height(nx,nz),top:height(nx,nz)+1.65}]))return false;
+ return !fleetIds130.some(i=>{const p=parked[i];return p&&cargo132?.n!==i&&newCollision134(a,b,machineBox134(i,p.x,p.z,p.h));});
 }
 const near=()=>walking130&&!climb130&&!S.riding&&Math.hypot(x-S.x,z-S.z)<2.3;
 const interact=buttonInteract130;
@@ -11954,7 +11974,7 @@ function ride(dt){
    else if(gas<0){if(S.v>.3)S.v+=gas*15*(mud?.7:1)*h;else if(S.v>-2.2)S.v+=gas*2.5*h;}
    // atrito de rolamento, freio motor, arrasto do ar e gravidade na ladeira
    const resist=(road_?.35:1.1)+(gas===0?1.4:0)+.006*sp*sp;
-   if(gas===0&&sp<.3&&Math.abs(slope)<.16)S.v=0;else{S.v-=Math.sign(S.v)*Math.min(sp,resist*h);S.v-=9.8*slope/Math.hypot(1,slope)*.75*h;}
+   if(gas===0&&sp<.3&&Math.abs(slope)<.16)S.v=0;else{S.v-=Math.sign(S.v)*Math.min(sp,resist*h);S.v-=9.8*slope/Math.hypot(1,slope)*(gas>0&&slope>0?.4:.75)*h;}
    if(sp>top)S.v-=Math.sign(S.v)*Math.min(sp-top,6*h);
   }
   // guidao: demora um pouco para virar e abre menos em alta velocidade
@@ -11969,10 +11989,10 @@ function ride(dt){
   if(!S.air)S.dir+=Math.atan2(Math.sin(S.h-S.dir),Math.cos(S.h-S.dir))*Math.min(1,h*slip);
   // colisao: desliza pela beirada quando pega de raspao
   const dx=Math.cos(S.dir)*S.v*h,dz=-Math.sin(S.dir)*S.v*h,nose=S.v>=0?.6:-.6;
-  const ok=(mx,mz)=>walkAllowed130(x+mx+Math.cos(S.h)*nose,z+mz-Math.sin(S.h)*nose)&&walkAllowed130(x+mx,z+mz);
+  const ok=(mx,mz)=>bikeAllowed(x+mx+Math.cos(S.h)*nose,z+mz-Math.sin(S.h)*nose)&&bikeAllowed(x+mx,z+mz);
   if(ok(dx,dz)){x+=dx;z+=dz;}
-  else if(walkAllowed130(x+dx,z)&&ok(dx,0)){x+=dx;S.v*=Math.pow(.25,h);}
-  else if(walkAllowed130(x,z+dz)&&ok(0,dz)){z+=dz;S.v*=Math.pow(.25,h);}
+  else if(bikeAllowed(x+dx,z)&&ok(dx,0)){x+=dx;S.v*=Math.pow(.25,h);}
+  else if(bikeAllowed(x,z+dz)&&ok(0,dz)){z+=dz;S.v*=Math.pow(.25,h);}
   else{S.bobV-=Math.min(1.5,Math.abs(S.v)*.15);S.v*=-.2;}
   // salto e pouso
   const gy=groundAt(x,z);
