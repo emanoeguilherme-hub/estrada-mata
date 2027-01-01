@@ -11246,12 +11246,14 @@ edit246.querySelector('#close246').onclick=()=>{try{localStorage.setItem('varian
 
 // ===== V27 GRAFICOS: ceu HDR, relevo, reflexo, luzes, instancias, particulas e pos-processamento =====
 const G27=(()=>{
-const KEY='wpg-gfx27';
-let cfg={q:mobile11?'leve':'alto',hour:12};
+const KEY='wpg-gfx35';
+let cfg={q:'off',hour:12};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}};
 window.hour27=cfg.hour;
-const on=()=>cfg.q!=='off'&&!oldPhone;
+const on=()=>(cfg.q==='leve'||cfg.q==='alto')&&!oldPhone;
+// modo turbo: resolucao menor
+const basePixel=r.setPixelRatio.bind(r);r.setPixelRatio=v=>basePixel(cfg.q==='turbo'?v*.7:v);
 const high=()=>cfg.q==='alto';
 const U={time:{value:0},fx:{value:1},reflOn:{value:0},reflMap:{value:null},reflMatrix:{value:new T.Matrix4()},reflLevel:{value:-999}};
 
@@ -11701,13 +11703,18 @@ r.render=function(sc,c){
 
 // ---------- botao de opcoes ----------
 const panel=document.createElement('div');panel.id='panel27';panel.hidden=true;
-panel.innerHTML='<label>Gráficos <select id="q27"><option value="alto">Alto (celular forte)</option><option value="leve">Leve</option><option value="off">Desligado</option></select></label><label>Hora <select id="h27"><option value="12">Meio-dia</option><option value="17.1">Fim de tarde</option><option value="20.5">Noite</option></select></label>';
+panel.innerHTML='<label>Gráficos <select id="q27"><option value="turbo">Turbo (mais rápido)</option><option value="off">Rápido</option><option value="leve">Bonito (pesa)</option><option value="alto">Muito bonito (pesa muito)</option></select></label><label>Hora <select id="h27"><option value="12">Meio-dia</option><option value="17.1">Fim de tarde</option><option value="20.5">Noite</option></select></label>';
 const btn=document.createElement('button');btn.id='btn27';btn.type='button';btn.textContent='Visual ✨';
 const css=document.createElement('style');css.textContent='#btn27,#panel27{position:fixed;z-index:40;display:none;background:#213429e0;color:#eef3e8;border:1px solid #8fa58a;border-radius:10px;font:13px system-ui,sans-serif}#btn27{left:50%;top:8px;transform:translateX(-50%);padding:8px 12px}#panel27{left:50%;top:50px;transform:translateX(-50%);padding:10px;gap:8px;flex-direction:column}body.game-ui123 #btn27{display:block}body.game-ui123 #panel27:not([hidden]){display:flex}#panel27 select{margin-left:6px;padding:4px;font:inherit}';
 document.head.append(css);document.body.append(btn,panel);
 btn.onclick=()=>panel.hidden=!panel.hidden;
 const q=panel.querySelector('#q27'),h=panel.querySelector('#h27');q.value=cfg.q;h.value=String(cfg.hour);
-q.onchange=()=>{cfg.q=q.value;store();};
+const apply=v=>{cfg.q=q.value=v;store();r.setPixelRatio(ratio11());dispatchEvent(new Event('resize'));};
+q.onchange=()=>apply(q.value);setTimeout(()=>{if(cfg.q==='turbo')apply('turbo')},500);
+// se um modo bonito ficar lento, volta sozinho para o rapido
+let slow=0,count=0,mark=performance.now();const tick=()=>{count++;requestAnimationFrame(tick);const now=performance.now();if(now-mark<2000)return;const fps=count*1000/(now-mark);mark=now;count=0;
+ slow=gameStarted&&on()&&!document.hidden&&fps<20?slow+1:0;
+ if(slow>=4){slow=0;apply('off');const t=document.createElement('div');t.textContent='Efeitos desligados para o jogo não travar';t.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:60;background:#213429ee;color:#eef3e8;padding:10px 14px;border-radius:10px;font:13px system-ui';document.body.append(t);setTimeout(()=>t.remove(),5000);}};requestAnimationFrame(tick);
 h.onchange=()=>{cfg.hour=Number(h.value);window.hour27=cfg.hour;store();};
 return{houseMat,cfg,state:()=>({waterLevel,refl:U.reflOn.value,failed})};
 })();
