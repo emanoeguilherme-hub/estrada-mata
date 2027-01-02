@@ -12124,7 +12124,7 @@ function onSnap(m){
 }
 
 // ---- outros jogadores ----
-const PARTS=()=>[blade,boom,stick,bucket,turret,loaderArm167,loaderBucket167,loaderFront168,window.moto33?.model?.children[0],window.patrol40?.model?.getObjectByName('lamina39')];
+const PARTS=()=>[blade,boom,stick,bucket,turret,loaderArm167,loaderBucket167,loaderFront168,window.moto33?.model?.children[0],window.patrol40?.model?.getObjectByName('lamina39'),window.patrol40?.model?.getObjectByName('giro39')];
 const pathOf=(root,node)=>{const p=[];while(node&&node!==root){const up=node.parent;if(!up)return null;p.unshift(up.children.indexOf(node));node=up;}return node===root?p:null;};
 const follow=(root,p)=>p.reduce((o,i)=>o?.children[i],root);
 const round=v=>Math.round(v*1000)/1000,pose=o=>[...o.position.toArray(),...o.quaternion.toArray()].map(round);
@@ -12338,30 +12338,36 @@ for(const s of [-1,1]){
 }
 // circulo, braco de tracao e lamina curva
 const blade=new T.Group();blade.name='lamina39';blade.position.set(1.45,0,0);model.add(blade);
-const D=lote(),ang=-.3;
+const D=lote(),R=lote(),ang=0;
 {const B_=lote(),arco=[],costas=[];for(let i=0;i<=8;i++){const u=i/8,y=u*.78,px=.2*Math.pow(2*u-1,2);arco.push([px,y]);costas.unshift([px-.07,y]);}
  perfil(B_,AM,[...arco,...costas],3.1,0,0);bx(B_,ACO,.2,.07,0,.06,.15,3.14,0,0,0);for(let i=-7;i<=7;i++)cz(B_,CINZA,.235,.075,i*.2,.018,.012,6);
  for(const s of [-1,1])perfil(B_,AM,[[-.1,0],[.24,0],[.3,.12],[.3,.72],[.18,.8],[-.1,.74]],.06,s*1.56,.01);
  for(const s of [-1,1]){bx(B_,AM,-.2,.42,s*.55,.26,.4,.14);bx(B_,PT,-.3,.52,s*.55,.08,.5,.08);}bx(B_,AM,-.14,.6,0,.08,.08,2.6);
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(B_.p,3));g.applyMatrix4(new T.Matrix4().makeRotationY(ang));D.p.push(...g.attributes.position.array);D.c.push(...B_.c);g.dispose();}
-put(D,new T.TorusGeometry(.62,.075,8,30),AM,[-.2,.98,0],[Math.PI/2,0,0]);put(D,new T.TorusGeometry(.52,.03,6,30),CINZA,[-.2,.98,0],[Math.PI/2,0,0]);
-for(let i=0;i<24;i++){const a=i/24*Math.PI*2;bx(D,AM,-.2+Math.cos(a)*.69,.98,Math.sin(a)*.69,.07,.09,.06,0,-a,0);}
-for(const s of [-1,1]){const u=Math.cos(ang),v=Math.sin(ang);bx(D,AM,-.25+s*v*.55,.74,s*u*.55,.22,.44,.16,0,ang,0);
- viga(D,AM,[-.1,1.06,s*.55],[1.78,1.02,s*.08],.14,.13);cilindro(D,[.05,1.95,s*.42],[-.1,1.02,s*.56],.055);}
-viga(D,AM,[-.2,1.02,-.62],[-.2,1.02,.62],.13,.16);cz(D,CINZA,1.8,1.02,0,.09,.24,12);cz(D,AM,-.2,1.14,0,.2,.01);
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(B_.p,3));g.applyMatrix4(new T.Matrix4().makeRotationY(ang));g.translate(.2,0,0);R.p.push(...g.attributes.position.array);R.c.push(...B_.c);g.dispose();}
+put(R,new T.TorusGeometry(.62,.075,8,30),AM,[0,.98,0],[Math.PI/2,0,0]);put(R,new T.TorusGeometry(.52,.03,6,30),CINZA,[0,.98,0],[Math.PI/2,0,0]);
+for(let i=0;i<24;i++){const a=i/24*Math.PI*2;bx(R,AM,Math.cos(a)*.69,.98,Math.sin(a)*.69,.07,.09,.06,0,-a,0);}
+for(const s of [-1,1]){bx(R,AM,-.05,.74,s*.55,.22,.44,.16);viga(D,AM,[-.1,1.06,s*.55],[1.78,1.02,s*.08],.14,.13);cilindro(D,[.05,1.95,s*.42],[-.1,1.02,s*.56],.055);}
+viga(R,AM,[0,1.02,-.62],[0,1.02,.62],.13,.16);cz(R,AM,0,1.14,0,.2,.01);
+cz(D,CINZA,1.8,1.02,0,.09,.24,12);
 malha(D,blade);
+const giro=new T.Group();giro.name='giro39';giro.position.set(-.2,0,0);giro.rotation.y=-.3;blade.add(giro);malha(R,giro);
 model.userData.blade=0;scene.add(model);
 
-const S={riding:false,down:false,off:-.08,x:-15,z:-9,h:0,v:0,steer:0,spin:0,map:'',clock:0};
+const ALTA=.6,ANG=-.3,S={riding:false,lift:.6,ang:-.3,jx:0,jy:0,bx:0,by:0,y:0,pitch:0,roll:0,x:-15,z:-9,h:0,v:0,steer:0,spin:0,map:'',clock:0};
 const ground=(px,pz)=>Math.max(surface132(px,pz,false),houseFloor263(px,pz));
 const at=(lx,lz=0,h=S.h,ox=S.x,oz=S.z)=>[ox+Math.cos(h)*lx+Math.sin(h)*lz,oz-Math.sin(h)*lx+Math.cos(h)*lz];
-function place(){
- const yf=ground(...at(3.35)),yr=ground(...at(-1.68)),yl=ground(...at(-1.68,-1.05)),yd=ground(...at(-1.68,1.05)),pitch=Math.atan2(yf-yr,5.03);
- model.position.set(S.x,yr+(yf-yr)*1.68/5.03,S.z);model.rotation.set(T.MathUtils.clamp(Math.atan2(yl-yd,2.2),-.35,.35),S.h,pitch,'YZX');
- blade.position.y=S.down?S.off:.28;
+const RODAS=[3.35,-.95,-2.4].flatMap(lx=>[[lx,-1.04],[lx,1.04]]);
+function place(dt){
+ const hs=RODAS.map(([lx,lz])=>Math.max(ground(...at(lx-.38,lz)),ground(...at(lx,lz)),ground(...at(lx+.38,lz))));
+ const avg=(...i)=>i.reduce((a,k)=>a+hs[k],0)/i.length,wp=Math.atan2(avg(0,1)-avg(2,3,4,5),5.03),wr=T.MathUtils.clamp(Math.atan2(avg(0,2,4)-avg(1,3,5),2.08),-.4,.4),k=dt?Math.min(1,dt*6):1;
+ S.pitch+=(wp-S.pitch)*k;S.roll+=(wr-S.roll)*k;
+ const y0=Math.max(...RODAS.map(([lx,lz],i)=>hs[i]-lx*Math.sin(S.pitch)+lz*Math.sin(S.roll)));
+ S.y=!dt||y0>S.y?y0:S.y+(y0-S.y)*Math.min(1,dt*7);
+ model.position.set(S.x,S.y,S.z);model.rotation.set(S.roll,S.h,S.pitch,'YZX');
+ blade.position.y=S.lift;giro.rotation.y=S.ang;
 }
 function bring(){if(S.riding||!walking130||climb130)return;for(const [d,a] of [[6,0],[6,Math.PI],[7,Math.PI/2],[7,-Math.PI/2]]){const px=x+Math.cos(a)*d,pz=z-Math.sin(a)*d;if(free(px,pz,heading,px,pz,heading)){S.x=px;S.z=pz;S.h=heading;S.v=0;place();return;}}}
-function garage(){S.x=-15;S.z=-9;S.h=0;S.v=S.steer=0;S.down=false;place();}
+function garage(){S.x=-15;S.z=-9;S.h=0;S.v=S.steer=0;S.lift=ALTA;S.ang=ANG;place();}
 const box=(px,pz,h)=>box134(px,pz,h,4.05,-4,1.6);
 function free(px,pz,h,ox,oz,oh){
  const a=box(ox,oz,oh),b=box(px,pz,h);
@@ -12374,11 +12380,14 @@ function free(px,pz,h,ox,oz,oh){
 }
 // nivela a terra embaixo da lamina seguindo o plano das rodas
 function grade(){
- const yf=ground(...at(3.35)),yr=ground(...at(-1.68)),changed=[];
- for(let a=1;a<=1.8;a+=.25)for(let l=-1.5;l<=1.5;l+=.25){
-  const [px,pz]=at(a,l),i=Math.round(px*2),j=Math.round(pz*2),nx=i*.5,nz=j*.5;
+ const yf=ground(...at(3.35)),yr=(ground(...at(-1.68,-.7))+ground(...at(-1.68))+ground(...at(-1.68,.7)))/3,changed=[];
+ // a lamina parte do chao ja cortado atras e so acompanha rampa suave: barranco na frente e cortado
+ const slope=T.MathUtils.clamp((yf-yr)/5.03,-.14,.14);
+ const sa=Math.sin(S.ang),ca=Math.cos(S.ang),bx0=1.25+.2*ca,bz0=-.2*sa;
+ for(let t=-.3;t<=.3;t+=.25)for(let l=-1.55;l<=1.55;l+=.25){
+  const a=bx0+l*sa+t*ca,[px,pz]=at(a,bz0+l*ca-t*sa),i=Math.round(px*2),j=Math.round(pz*2),nx=i*.5,nz=j*.5;
   if(shedFloor131(nx,nz)||houseFloor263(nx,nz)>-1e9)continue;
-  const target=yr+(yf-yr)*(a+1.68)/5.03+S.off,now=height(nx,nz),diff=T.MathUtils.clamp(target-now,-.18,.09);
+  const target=yr+slope*(a+1.68)+Math.min(S.lift,.1),now=height(nx,nz),diff=T.MathUtils.clamp(target-now,-.4,.09);
   if(Math.abs(diff)<.025)continue;
   const v=T.MathUtils.clamp(baseHeight(nx,nz)-(now+diff),-4,4);edits.set(key(i,j),v);changed.push([i,j]);
  }
@@ -12388,21 +12397,23 @@ function grade(){
 let snd=null;
 function engine(on,rpm){if(typeof ac==='undefined'||!ac)return;if(!snd){if(!on)return;const o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';f.type='lowpass';f.frequency.value=260;g.gain.value=0;o.connect(f);f.connect(g);g.connect(ac.destination);o.start();snd={o,g};}const t=ac.currentTime;snd.o.frequency.setTargetAtTime(34+rpm*34,t,.15);snd.g.gain.setTargetAtTime(on?.09:0,t,.15);}
 const seat=new T.Vector3();
-function mount(){S.riding=true;S.v=0;S.steer=0;fpYaw=fpPitch=0;x=S.x;z=S.z;heading=walkYaw130=S.h;az=Math.atan2(-Math.cos(S.h),Math.sin(S.h));near130=null;resetInputs123();}
+function mount(){S.jx=S.jy=S.bx=S.by=0;S.riding=true;S.v=0;S.steer=0;fpYaw=fpPitch=0;x=S.x;z=S.z;heading=walkYaw130=S.h;az=Math.atan2(-Math.cos(S.h),Math.sin(S.h));near130=null;resetInputs123();}
 function release(){for(const c of model.children)if(c.material===vidro)c.visible=true;S.riding=false;S.v=0;man130.visible=true;man130.rotation.set(0,walkYaw130,0);engine(false,0);ui();}
 function dismount(){if(!S.riding)return;release();for(const s of [1,-1]){const [px,pz]=at(-.2,s*2.1);if(walkAllowedBase(px,pz)||s<0){x=px;z=pz;break;}}walkYaw130=S.h;man130.rotation.set(0,S.h,0);man130.position.set(x,ground(x,z),z);poseMan130('walk',0,0);}
 function ride(dt){
  const clamp=T.MathUtils.clamp;
- let input=clamp(Number(!!(keys.d||keys.ArrowRight))-Number(!!(keys.a||keys.ArrowLeft))+joyX,-1,1),gas=clamp(Number(!!(keys.w||keys.ArrowUp))-Number(!!(keys.s||keys.ArrowDown))+joyY,-1,1);
+ let input=clamp(Number(!!(keys.d||keys.ArrowRight))-Number(!!(keys.a||keys.ArrowLeft))+joyX+S.jx,-1,1),gas=clamp(Number(!!(keys.w||keys.ArrowUp))-Number(!!(keys.s||keys.ArrowDown))+joyY+S.jy,-1,1);
+ // joystick da lamina: para cima levanta, para baixo desce; para os lados gira
+ if(Math.abs(S.by)>.25)lift(S.by*dt*.55);if(Math.abs(S.bx)>.25)turn(-S.bx*dt*.8);
  if(Math.abs(input)<.12)input=0;if(Math.abs(gas)<.08)gas=0;
- const top=S.down?2.6:gas<0?3:6.5,want=gas*top;S.v+=clamp(want-S.v,-dt*(gas?3:5),dt*2.4);
+ const top=S.lift<.2?2.6:gas<0?3:6.5,want=gas*top*(1-clamp(S.pitch*Math.sign(gas)*2.2,0,.6));S.v+=clamp(want-S.v,-dt*(gas?3:5),dt*2.4);
  S.steer+=(input*.55-S.steer)*Math.min(1,dt*4);
  const steps=Math.max(1,Math.ceil(Math.abs(S.v)*dt/.2));
  for(let i=0;i<steps&&Math.abs(S.v)>.02;i++){const h=dt/steps,nh=S.h-S.v*Math.tan(S.steer)/4.6*h,nx=S.x+Math.cos(nh)*S.v*h,nz=S.z-Math.sin(nh)*S.v*h;
   if(free(nx,nz,nh,S.x,S.z,S.h)){S.x=nx;S.z=nz;S.h=nh;}else{S.v=0;}}
- S.clock+=dt;if(S.down&&Math.abs(S.v)>.15&&S.clock>.05){S.clock=0;grade();}
+ S.clock+=dt;if(S.lift<.2&&S.v>.12&&S.clock>.05){S.clock=0;grade();}
  S.spin-=S.v*dt/.66;for(const w of wheels)w.rotation.z=S.spin;for(const f of fronts)f.rotation.y=-S.steer;
- place();x=S.x;z=S.z;heading=walkYaw130=S.h;
+ place(dt);x=S.x;z=S.z;heading=walkYaw130=S.h;
  model.updateMatrixWorld(true);poseMan130('seat');model.localToWorld(seat.set(-.14,1.98,0));man130.position.copy(seat);model.getWorldQuaternion(man130.quaternion);man130.visible=!first;
  for(const c of model.children)if(c.material===vidro)c.visible=!first;
  engine(true,Math.abs(gas));
@@ -12415,13 +12426,43 @@ function ride(dt){
   if(x>-34&&x<-10&&Math.abs(z+17)<14){cx=Math.max(-33.6,cx);cz=clamp(cz,-30.5,-3.5);cy=Math.min(cy,10.15);}cam.position.set(cx,cy,cz);cam.lookAt(x,y+1.8,z);}
  if(ac){const t=ac.currentTime;updateRealMotor70(t,0,0,0,false,false,0,0);if(gain)gain.gain.setTargetAtTime(0,t,.15);for(const k of ['diesel','tracks','hydraulic','soil'])if(layers[k])layers[k].gain.setTargetAtTime(0,t,.12);}
  refreshMotor73();updateSmoke146(dt);updateBananas149(dt);updateFragments(dt);updateMud118(dt);animateRural(dt);updateWorld152(dt);settleBucket117(dt);updateLogs(dt);missionFrame(dt);refreshWater(dt);
- const msg='Motoniveladora • '+Math.round(Math.abs(S.v)*3.6)+' km/h'+(S.down?' • lâmina '+(S.off<0?'':'+')+Math.round(S.off*100)+' cm':' • lâmina alta');if(status.textContent!==msg)status.textContent=msg;
+ const msg='Motoniveladora • '+Math.round(Math.abs(S.v)*3.6)+' km/h'+(S.lift<.2?' • lâmina '+(S.lift<0?'':'+')+Math.round(S.lift*100)+' cm':' • lâmina alta')+' • giro '+Math.round((S.ang-ANG)*57.3)+'°';if(status.textContent!==msg)status.textContent=msg;
  updateInteract130();mode130.textContent='Patrol';weatherFrame(dt);cab280(dt);spatial71();drawMap(dt);fogCenter.value.set(x,0,z);updateFakeShadows196();renderRural215();
 }
 
 // ---------- motosserra ----------
-const saw=new T.Group();saw.name='Motosserra';part([B(0xe2581a,0,0,0,.34,.22,.16),B(BK,-.02,.16,0,.26,.04,.05),B(BK,-.14,.08,0,.04,.14,.05),B(BK,.12,.08,0,.04,.14,.05),B(MT,.48,-.02,0,.64,.11,.025),B(DK,.48,.045,0,.62,.02,.035),B(DK,.48,-.085,0,.62,.02,.035)],saw);saw.visible=false;scene.add(saw);
-const C_={on:false,hold:false,t:0,target:null,snd:null,need:2.6};
+const saw=new T.Group();saw.name='Motosserra';saw.visible=false;scene.add(saw);
+const tubo=(L,c,pts,r)=>{for(let i=1;i<pts.length;i++)barra(L,c,pts[i-1],pts[i],r,8);};
+{const L=lote();
+ perfil(L,0xf26a12,[[-.17,-.1],[.17,-.1],[.2,.02],[.15,.11],[-.02,.13],[-.17,.07]],.17,0,.02);
+ bx(L,0x222326,0,-.115,0,.3,.05,.16);bx(L,0x222326,-.04,.14,0,.17,.04,.13);bx(L,0xd9d9d6,.02,.045,.089,.16,.07,.012);
+ cz(L,0x222326,-.08,-.01,.095,.065,.025,16);cz(L,0xb9bec3,-.08,-.01,.11,.022,.02,10);cz(L,0xf2c21a,.08,.12,.07,.028,.03,10);
+ bx(L,0x222326,.18,-.03,0,.05,.12,.15);for(let i=0;i<4;i++)bx(L,0x55595f,.165,.035+i*.018,-.088,.05,.008,.006);
+ tubo(L,0x1b1c1e,[[-.15,.06,0],[-.23,.075,0],[-.31,.06,0],[-.33,-.07,0],[-.17,-.1,0]],.022);
+ tubo(L,0x1b1c1e,[[.1,-.09,-.11],[.1,.12,-.13],[.09,.2,-.08],[.09,.2,.08],[.1,.1,.1]],.018);
+ bx(L,0x1b1c1e,.165,.17,0,.025,.14,.17,0,0,-.25);
+ // sabre com ponta redonda
+ perfil(L,0xc3c8cd,[[.18,-.075],[.86,-.06],[.91,-.035],[.925,0],[.91,.035],[.86,.055],[.18,.06]],.018,.01,.003);bx(L,0x777d83,.5,-.008,.021,.56,.012,.004);cz(L,0x55595f,.86,-.004,.01,.016,.028,8);
+ malha(L,saw);}
+const dentes=Array.from({length:30},()=>{const m=new T.Mesh(new T.BoxGeometry(.022,.022,.024),new T.MeshStandardMaterial({color:0x33363a,roughness:.5,metalness:.6}));saw.add(m);return m;});
+// volta da corrente em torno do sabre
+function corrente(off){const x0=.19,x1=.865,r=.068,len=x1-x0,tot=2*len+Math.PI*r*2;dentes.forEach((d,i)=>{let s=((i/dentes.length)*tot+off)%tot,px,py,a;
+ if(s<len){px=x0+s;py=r-.004;a=0;}else if(s<len+Math.PI*r){const t=(s-len)/r;px=x1+Math.sin(t)*r;py=Math.cos(t)*r-.004;a=-t;}else if(s<2*len+Math.PI*r){px=x1-(s-len-Math.PI*r);py=-r-.004;a=Math.PI;}else{const t=(s-2*len-Math.PI*r)/r;px=x0-Math.sin(t)*r*.5;py=-Math.cos(t)*r-.004;a=Math.PI-t;}
+ d.position.set(px,py,.01);d.rotation.z=a;});}
+// luvas que so aparecem na visao em primeira pessoa
+const maos=new T.Group();saw.add(maos);{const L=lote();for(const [g,o] of [[[-.24,.075,0],[-.46,-.12,.16]],[[.09,.19,-.05],[-.16,-.02,-.3]]]){put(L,new T.SphereGeometry(.05,10,8),0xd8a428,g);barra(L,0x3f5a3a,o,g,.045,8);}malha(L,maos,skin,false);}
+// braco do personagem alcanca o cabo
+const maoLocal=new Map();
+function mao(elbow){if(!maoLocal.has(elbow)){let best=null;elbow.updateMatrixWorld(true);const inv=elbow.matrixWorld.clone().invert();elbow.traverse(o=>{if(!o.isMesh)return;o.geometry.computeBoundingBox();const c=o.geometry.boundingBox.getCenter(new T.Vector3()).applyMatrix4(o.matrixWorld).applyMatrix4(inv);if(!best||c.length()>best.length())best=c;});maoLocal.set(elbow,best||new T.Vector3(0,-.25,0));}return maoLocal.get(elbow);}
+const local=(obj,from,to)=>to.clone().sub(from).applyQuaternion(obj.getWorldQuaternion(new T.Quaternion()).invert()).normalize();
+function alcanca({arm,elbow,side},grip){
+ const parent=arm.parent;parent.updateWorldMatrix(true,false);const ombro=arm.getWorldPosition(new T.Vector3()),hand=mao(elbow),L1=elbow.position.length(),L2=hand.length(),to=grip.clone().sub(ombro),d=T.MathUtils.clamp(to.length(),Math.abs(L1-L2)+.01,(L1+L2)*.999),n=to.normalize();
+ const lado=new T.Vector3(-.35,-1,side*.9).applyQuaternion(man130.quaternion);lado.addScaledVector(n,-lado.dot(n)).normalize();
+ const a=(L1*L1-L2*L2+d*d)/(2*d),E_=ombro.clone().addScaledVector(n,a).addScaledVector(lado,Math.sqrt(Math.max(0,L1*L1-a*a)));
+ arm.quaternion.setFromUnitVectors(elbow.position.clone().normalize(),local(parent,ombro,E_));arm.updateWorldMatrix(false,true);
+ elbow.quaternion.setFromUnitVectors(hand.clone().normalize(),local(arm,elbow.getWorldPosition(new T.Vector3()),grip));elbow.updateWorldMatrix(false,true);
+}
+const C_={on:false,hold:false,t:0,target:null,snd:null,need:2.6,pega:0,gira:0,roda:0};
 const onFoot=()=>gameStarted&&walking130&&!climb130&&!S.riding&&!window.moto33?.riding;
 function trunk(t){ // distancia do jogador ao tronco (em pe ou caido)
  const a=t.g.position;if(t.fall<=0)return {d:Math.hypot(a.x-x,a.z-z),f:.08,y:a.y+1};
@@ -12430,6 +12471,30 @@ function trunk(t){ // distancia do jogador ao tronco (em pe ou caido)
 }
 function findTree(){let best=null,bd=2.1;for(const t of trees){if(t.dead)continue;if(t.fall>0&&t.fall<Math.PI/2-.001)continue;const p=t.g.position;if(Math.abs(p.x-x)>t.h+3||Math.abs(p.z-z)>t.h+3)continue;const q=trunk(t);if(q.d<bd&&Math.abs(q.y-ground(x,z))<2.5){bd=q.d;best=t;}}return best;}
 function buzz(on,cutting){if(typeof ac==='undefined'||!ac)return;if(!C_.snd){if(!on)return;const o=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain(),f=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';l.frequency.value=31;lg.gain.value=18;l.connect(lg);lg.connect(o.frequency);f.type='bandpass';f.frequency.value=900;f.Q.value=.7;g.gain.value=0;o.connect(f);f.connect(g);g.connect(ac.destination);o.start();l.start();C_.snd={o,g};}const t=ac.currentTime;C_.snd.o.frequency.setTargetAtTime(cutting?150:75,t,.05);C_.snd.g.gain.setTargetAtTime(on?(cutting?.12:.025):0,t,.06);}
+function segura(){
+ const show=C_.on&&onFoot();saw.visible=show;if(!show)return;
+ const t=C_.target,cutting=C_.hold&&!!t,now=performance.now()*.001,w=C_.gira,u=1-Math.pow(1-C_.pega,3),vib=Math.sin(now*95)*(.003+.007*w),vaivem=Math.sin(now*5.5)*w;
+ const baixo=t&&t.fall>0?w:0; // em pe: corte de lado; tronco caido: de cima para baixo
+ man130.rotation.y=walkYaw130;if(w>.05)torso130.rotation.z-=(.16+.38*baixo)*w;
+ man130.updateMatrixWorld(true);
+ saw.position.set(.34+.06*w+.04*vaivem,.93+.07*w-.26*baixo-(1-u)*.35+vib,.04+vaivem*.06).applyMatrix4(man130.matrixWorld);
+ saw.quaternion.copy(man130.quaternion).multiply(new T.Quaternion().setFromEuler(new T.Euler(baixo?vib*3:-1.15*w+vib*3,vaivem*.22,-.25*(1-w)-.55*baixo+vaivem*.07-(1-u)*.9,'YXZ')));
+ maos.visible=first;
+ if(!first){saw.updateMatrixWorld(true);alcanca(manArms130.find(a=>a.side>0),saw.localToWorld(new T.Vector3(-.24,.075,0)));alcanca(manArms130.find(a=>a.side<0),saw.localToWorld(new T.Vector3(.09,.19,-.06)));}
+ else{ // na frente dos olhos
+  const f=new T.Vector3(-Math.sin(az),0,-Math.cos(az)),r_=new T.Vector3(Math.cos(az),0,-Math.sin(az));
+  saw.position.copy(cam.position).addScaledVector(f,.62).addScaledVector(r_,.15+vaivem*.05);saw.position.y+=-.38+vib-(1-u)*.3+fpPitch*.5;
+  saw.rotation.set(0,Math.atan2(-f.z,f.x)+.2+vaivem*.2,fpPitch*.6-.02,'YXZ');saw.updateMatrixWorld(true);}
+}
+const pose=poseMan130;poseMan130=function(...a){pose(...a);segura();};
+// lascas de madeira pequenas
+const chips=Array.from({length:28},()=>{const m=new T.Mesh(new T.BoxGeometry(.035,.012,.02),new T.MeshStandardMaterial({color:0xe0b678,roughness:1}));m.visible=false;scene.add(m);return {m,v:new T.Vector3(),life:0};});
+let nova=0;
+function lascas(dt,cutting){
+ if(cutting){C_.cisco=(C_.cisco||0)+dt*45;saw.updateMatrixWorld(true);while(C_.cisco>=1){C_.cisco--;const c=chips[nova++%chips.length];c.m.position.copy(saw.localToWorld(new T.Vector3(.55+Math.random()*.25,-.08,0)));
+   const d=new T.Vector3(-1,0,0).applyQuaternion(saw.quaternion);c.v.set(d.x*1.6+(Math.random()-.5),.5+Math.random()*1.4,d.z*1.6+(Math.random()-.5));c.life=.55;c.m.visible=true;}}
+ for(const c of chips){if(!c.m.visible)continue;c.life-=dt;c.v.y-=7*dt;c.m.position.addScaledVector(c.v,dt);c.m.rotation.x+=dt*14;c.m.rotation.z+=dt*9;if(c.life<=0)c.m.visible=false;}
+}
 function fell(t){
  if(t.fall>0){splitTree268(t,{f:.5});return;}
  const p=t.g.position,dx=p.x-x,dz=p.z-z;t.dir=Math.atan2(-dz,dx);t.fall=.21;t.stress=9;rootBall255(t);rootDirty210=true;felled++;t.projected103=false;t.g.visible=true;treeSound71(t,false);
@@ -12439,9 +12504,13 @@ function sawFrame(dt){
  const show=C_.on&&onFoot();saw.visible=show;
  const t=show?findTree():null;if(t!==C_.target){C_.target=t;C_.t=0;}
  const cutting=show&&C_.hold&&!!t;
- if(show){const h=walkYaw130,shake=cutting?Math.sin(performance.now()*.09)*.015:0;saw.position.set(x+Math.cos(h)*.5+Math.sin(h)*.12,man130.position.y+.98+shake,z-Math.sin(h)*.5+Math.cos(h)*.12);saw.rotation.set(0,h,cutting?-.2:-.35,'YZX');}
- if(cutting){const p=t.g.position;if(t.fall<=0)walkYaw130=Math.atan2(-(p.z-z),p.x-x);C_.t+=dt;if(Math.random()<dt*9){const q=trunk(t);burst(x+Math.cos(walkYaw130)*.8,man130.position.y+.9,z-Math.sin(walkYaw130)*.8,oldPhone?2:5,true);}
-  if(C_.t>=C_.need){fell(t);C_.t=0;C_.target=null;}}
+ C_.pega=show?Math.min(1,C_.pega+dt*2.5):0;C_.gira+=((cutting?1:0)-C_.gira)*Math.min(1,dt*8);
+ if(show){
+  if(cutting){const q=trunk(t),a=t.g.position;if(t.fall<=0)walkYaw130=Math.atan2(-(a.z-z),a.x-x);else{const b=treeSegment136(t);walkYaw130=Math.atan2(-(a.z+(b.z-a.z)*q.f-z),a.x+(b.x-a.x)*q.f-x);}}
+  C_.roda+=dt*(cutting?3.2:.35);corrente(C_.roda);
+ }
+ lascas(dt,cutting);
+ if(cutting){C_.t+=dt;if(C_.t>=C_.need){fell(t);C_.t=0;C_.target=null;}}
  else C_.t=Math.max(0,C_.t-dt*.5);
  buzz(show,cutting);
 }
@@ -12452,27 +12521,45 @@ const css=document.createElement('style');css.textContent=`
 .tool39[hidden]{display:none!important}
 #saw39{right:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 62px)}
 #cut39{right:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 112px);background:#a84d14ee;min-width:150px}
-#bladeBar39{position:fixed;z-index:1090;left:50%;transform:translateX(-50%);bottom:14px;display:flex;gap:8px;white-space:nowrap}body.patrol39 #run216{display:none!important}#bladeBar39[hidden]{display:none}#bladeBar39 button{position:static}
+#bladeBar39{position:fixed;z-index:1090;left:50%;transform:translateX(-50%);bottom:14px;display:flex;gap:8px;white-space:nowrap}#bladeBar39[hidden]{display:none}#bladeBar39 button{position:static}
+body.patrol39 :is(#run216,#joy,#toolJoy,#drivePad124,#toolPad124){display:none!important;visibility:hidden!important;pointer-events:none!important}
+.joy39{position:fixed;z-index:1090;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 6px);width:118px;height:118px;border-radius:50%;background:#213429aa;border:2px solid #c5d9ce88;touch-action:none;user-select:none;-webkit-user-select:none}
+.joy39[hidden]{display:none}.joy39 i{position:absolute;left:37px;top:37px;width:44px;height:44px;border-radius:50%;background:#cfe0d6;pointer-events:none}
+.joy39 span{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:700 9px system-ui;color:#fff;pointer-events:none}
+#driveJoy39{left:max(14px,env(safe-area-inset-left))}#toolJoy39{right:max(14px,env(safe-area-inset-right))}
+body.hud32-2 .joy39{opacity:0}
 body.hud32-2 :is(#saw39,#cut39,#bladeBar39 button){opacity:0}`;document.head.append(css);
 const btn=(id,text,p=document.body)=>{const b=document.createElement('button');b.type='button';b.id=id;b.className='tool39';b.textContent=text;b.hidden=false;p.append(b);return b;};
 const bar=document.createElement('div');bar.id='bladeBar39';bar.hidden=true;document.body.append(bar);
-const bDown=btn('bladeDown39','⬇ Baixar lâmina',bar),bDeep=btn('bladeDeep39','− Fundo',bar),bHigh=btn('bladeHigh39','+ Raso',bar),bSaw=btn('saw39','🪚 Motosserra'),bCut=btn('cut39','Segure para cortar');
+const bDown=btn('bladeDown39','⬇ Baixar lâmina',bar),bStraight=btn('bladeStraight39','Lâmina reta',bar),bSaw=btn('saw39','🪚 Motosserra'),bCut=btn('cut39','Segure para cortar');
 bSaw.hidden=bCut.hidden=true;
-const toggle=()=>{S.down=!S.down;place();ui();},depth=d=>{S.off=Math.round(T.MathUtils.clamp(S.off+d,-.3,.3)*100)/100;place();};
-bDown.onclick=toggle;bDeep.onclick=()=>depth(-.05);bHigh.onclick=()=>depth(.05);
+const lift=d=>{S.lift=T.MathUtils.clamp(S.lift+d,-.3,ALTA);place();},turn=d=>{S.ang=T.MathUtils.clamp(S.ang+d,-.8,.8);place();};
+const toggle=()=>{S.lift=S.lift<.2?ALTA:-.05;place();ui();};
+// pointerdown: funciona mesmo com o outro dedo segurando o joystick
+const tap=(b,fn)=>{b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();fn();});b.addEventListener('click',e=>{if(e.detail===0)fn();});};
+tap(bDown,toggle);tap(bStraight,()=>{S.ang=0;place();});
+function stick39(id,text,set){const el=document.createElement('div');el.id=id;el.className='joy39';el.hidden=true;const knob=document.createElement('i'),label=document.createElement('span');label.textContent=text;el.append(knob,label);document.body.append(el);let pid=null;
+ const move=e=>{const r=el.getBoundingClientRect();let dx=(e.clientX-r.left-r.width/2)/(r.width*.38),dy=(e.clientY-r.top-r.height/2)/(r.height*.38);const n=Math.max(1,Math.hypot(dx,dy));dx/=n;dy/=n;knob.style.transform=`translate(${dx*36}px,${dy*36}px)`;set(dx,-dy);};
+ const end=e=>{if(e&&e.pointerId!==pid)return;pid=null;knob.style.transform='';set(0,0);};
+ el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(pid!==null)return;pid=e.pointerId;try{el.setPointerCapture(pid);}catch(_){}move(e);});
+ el.addEventListener('pointermove',e=>{if(e.pointerId===pid){e.preventDefault();move(e);}});
+ for(const ev of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,end);
+ el.addEventListener('contextmenu',e=>e.preventDefault());return {el,end:()=>{pid=null;knob.style.transform='';set(0,0);}};}
+const joys=[stick39('driveJoy39','DIRIGIR',(a,b)=>{S.jx=a;S.jy=b;}),stick39('toolJoy39','LÂMINA ↕ ↔',(a,b)=>{S.bx=a;S.by=b;})];
 bSaw.onclick=()=>{C_.on=!C_.on;ui();};
 bCut.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();C_.hold=true;try{bCut.setPointerCapture(e.pointerId);}catch(_){}});
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])bCut.addEventListener(ev,()=>C_.hold=false);
 bCut.addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('keydown',e=>{if(e.repeat||e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(S.riding){if(k==='q')toggle();if(k==='z')depth(-.05);if(k==='x')depth(.05);}else if(onFoot()){if(k==='k'){C_.on=!C_.on;ui();}if(k==='j')C_.hold=true;}});
+addEventListener('keydown',e=>{if(e.repeat||e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(S.riding){if(k==='q')toggle();if(k==='z')lift(-.08);if(k==='x')lift(.08);if(k==='[')turn(.1);if(k===']')turn(-.1);}else if(onFoot()){if(k==='k'){C_.on=!C_.on;ui();}if(k==='j')C_.hold=true;}});
 addEventListener('keyup',e=>{if(e.key.toLowerCase()==='j')C_.hold=false;});
 let pad=[];
 function gamepad(){const g=[...(navigator.getGamepads?.()||[])].find(Boolean);if(!g)return;const now=g.buttons.map(b=>b.pressed),hit=i=>now[i]&&!pad[i];
- if(S.riding){if(hit(4))toggle();if(hit(13))depth(-.05);if(hit(12))depth(.05);}else if(onFoot()){if(hit(2)&&!C_.on){C_.on=true;ui();}else if(C_.on){C_.hold=!!now[2];if(hit(1)){C_.on=false;ui();}}}pad=now;}
+ if(S.riding){if(now[4])lift(-.06);if(now[5])lift(.06);if(now[2])turn(.08);if(now[1])turn(-.08);}else if(onFoot()){if(hit(2)&&!C_.on){C_.on=true;ui();}else if(C_.on){C_.hold=!!now[2];if(hit(1)){C_.on=false;ui();}}}pad=now;}
 function ui(){
  document.body.classList.toggle('patrol39',S.riding);
  const play=gameStarted&&!document.querySelector('#menu')?.offsetParent;
- bar.hidden=!(play&&S.riding);const t=S.down?'⬆ Levantar lâmina':'⬇ Baixar lâmina';if(bDown.textContent!==t)bDown.textContent=t;
+ bar.hidden=!(play&&S.riding);for(const j of joys){if(j.el.hidden===bar.hidden)continue;j.end();j.el.hidden=bar.hidden;}
+ const t=S.lift<.2?'⬆ Levantar lâmina':'⬇ Baixar lâmina';if(bDown.textContent!==t)bDown.textContent=t;
  bSaw.hidden=!(play&&onFoot());const s=C_.on?'Guardar serra':'🪚 Motosserra';if(bSaw.textContent!==s)bSaw.textContent=s;
  bCut.hidden=!(play&&C_.on&&onFoot()&&C_.target);
  if(!bCut.hidden){const label=C_.t>0?'Cortando… '+Math.round(C_.t/C_.need*100)+'%':C_.target.fall>0?'Segure: fazer toras':'Segure para derrubar';if(bCut.textContent!==label)bCut.textContent=label;}
