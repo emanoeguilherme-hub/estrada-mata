@@ -11378,8 +11378,8 @@ function scatter(dt){
  sClock+=dt;
  for(const k of kinds)k.o.visible=on();
  if(!on())return;
- if(Math.hypot(x-sx,z-sz)<4&&sMap===worldMap190+cfg.q&&sClock<2.5)return;
- sx=x;sz=z;sMap=worldMap190+cfg.q;sClock=0;
+ if(Math.hypot(x-sx,z-sz)<4&&sMap===worldMap190+cfg.q+(window.limpoV39||0)&&sClock<2.5)return;
+ sx=x;sz=z;sMap=worldMap190+cfg.q+(window.limpoV39||0);sClock=0;
  const R=high()?30:22;
  for(const k of kinds){
   let n=0;const step=k.step*(high()?1:1.3);
@@ -11387,7 +11387,7 @@ function scatter(dt){
    const h=hashFarm149(i*7+k.off*131,j*13-k.off*57),a=(h%1000)/1000,b=((h>>>10)%1000)/1000,c=((h>>>20)%1000)/1000;
    const px=(i+a)*step,pz=(j+b)*step,d=Math.hypot(px-x,pz-z);
    if(d>R||c>k.chance*(.35+1.3*vnoise(px*.09+k.off*5,pz*.09,4096)))continue;
-   if(roadDist149(px,pz)<.7||shedClearing260(px,pz)||ruralClear(px,pz)||cropArea149(px,pz)||wetland152(px,pz)?.wet||waterInfo(px,pz)!==null||Math.abs(cell(Math.round(px*2),Math.round(pz*2)))>.02)continue;
+   if(roadDist149(px,pz)<.7||shedClearing260(px,pz)||ruralClear(px,pz)||cropArea149(px,pz)||wetland152(px,pz)?.wet||waterInfo(px,pz)!==null||Math.abs(cell(Math.round(px*2),Math.round(pz*2)))>.02||window.limpo39?.has(Math.round(px*2)+','+Math.round(pz*2)))continue;
    const sc=(k.s[0]+(k.s[1]-k.s[0])*b)*(1-smooth((d-R*.7)/(R*.3)));
    if(sc<.05)continue;
    dummy.position.set(px,height(px,pz)-.04,pz);dummy.rotation.set(0,a*6.283,0);dummy.scale.setScalar(sc);dummy.updateMatrix();
@@ -12330,7 +12330,8 @@ malha(G,model,vidro,false);
 function roda(lado){const R=lote();cz(R,BOR,0,0,0,.6,.46,24);cz(R,BOR,0,0,lado*.235,.52,.03,24);
  for(let i=0;i<18;i++){const a=i/18*Math.PI*2;for(const m of [-1,1]){const g=new T.BoxGeometry(.1,.085,.27);g.applyMatrix4(new T.Matrix4().makeRotationY(m*.5));g.translate(0,.63,m*.12);g.applyMatrix4(new T.Matrix4().makeRotationZ(a+(m>0?Math.PI/18:0)));put(R,g,BOR);}}
  put(R,new T.TorusGeometry(.37,.035,8,28),AM,[0,0,lado*.25]);cz(R,AM,0,0,lado*.245,.35,.04,28);cz(R,0xd89508,0,0,lado*.28,.22,.05,20);cz(R,AM,0,0,lado*.32,.12,.08,14);cz(R,CINZA,0,0,lado*.37,.05,.04,10);
- for(let i=0;i<10;i++){const a=i/10*Math.PI*2;cz(R,CINZA,Math.cos(a)*.17,Math.sin(a)*.17,lado*.31,.022,.035,6);}return R;}
+ for(let i=0;i<10;i++){const a=i/10*Math.PI*2;cz(R,CINZA,Math.cos(a)*.17,Math.sin(a)*.17,lado*.31,.022,.035,6);}
+ for(let i=0;i<3;i++){const a=i/3*Math.PI*2;bx(R,PT,Math.cos(a)*.285,Math.sin(a)*.285,lado*.272,.13,.13,.02,0,0,a);}bx(R,CR,0,.43,lado*.275,.09,.14,.02);return R;}
 const wheels=[],fronts=[];
 for(const s of [-1,1]){
  const pivot=new T.Group();pivot.position.set(3.35,.67,s*1.04);model.add(pivot);const f=new T.Group();pivot.add(f);malha(roda(s),f);wheels.push(f);fronts.push(pivot);
@@ -12358,7 +12359,7 @@ const ground=(px,pz)=>Math.max(surface132(px,pz,false),houseFloor263(px,pz));
 const at=(lx,lz=0,h=S.h,ox=S.x,oz=S.z)=>[ox+Math.cos(h)*lx+Math.sin(h)*lz,oz-Math.sin(h)*lx+Math.cos(h)*lz];
 const RODAS=[3.35,-.95,-2.4].flatMap(lx=>[[lx,-1.04],[lx,1.04]]);
 function place(dt){
- const hs=RODAS.map(([lx,lz])=>Math.max(ground(...at(lx-.38,lz)),ground(...at(lx,lz)),ground(...at(lx+.38,lz))));
+ const hs=RODAS.map(([lx,lz])=>{let m=-1e9;for(const a of [-.38,0,.38])for(const b of [-.23,0,.23])m=Math.max(m,ground(...at(lx+a,lz+b)));return m+.025;});
  const avg=(...i)=>i.reduce((a,k)=>a+hs[k],0)/i.length,wp=Math.atan2(avg(0,1)-avg(2,3,4,5),5.03),wr=T.MathUtils.clamp(Math.atan2(avg(0,2,4)-avg(1,3,5),2.08),-.4,.4),k=dt?Math.min(1,dt*6):1;
  S.pitch+=(wp-S.pitch)*k;S.roll+=(wr-S.roll)*k;
  const y0=Math.max(...RODAS.map(([lx,lz],i)=>hs[i]-lx*Math.sin(S.pitch)+lz*Math.sin(S.roll)));
@@ -12373,10 +12374,11 @@ function free(px,pz,h,ox,oz,oh){
  const a=box(ox,oz,oh),b=box(px,pz,h);
  if(shedCollision134(a,b)||borderCollision152(a,b)||houseCollision263([{...a,bottom:height(ox,oz),top:height(ox,oz)+3.4}],[{...b,bottom:height(px,pz),top:height(px,pz)+3.4}]))return false;
  for(const n of fleetIds130){const p=parked[n];if(p&&cargo132?.n!==n&&newCollision134(a,b,machineBox134(n,p.x,p.z,p.h)))return false;}
- for(const lx of [3.6,-3.3])for(const lz of [-1.1,1.1]){const o=at(lx,lz,oh,ox,oz),n=at(lx,lz,h,px,pz);if(treeBodyBlock136(4,o[0],o[1],0,n[0],n[1],0,treeDt136))return false;}
+ const corta=S.riding&&S.lift<.2&&(S.gas>.15||S.v>.05);
+ if(!corta)for(const lx of [3.6,-3.3])for(const lz of [-1.1,1.1]){const o=at(lx,lz,oh,ox,oz),n=at(lx,lz,h,px,pz);if(treeBodyBlock136(4,o[0],o[1],0,n[0],n[1],0,treeDt136))return false;}
  // nao sobe barranco: limita a ladeira na direcao do movimento e a inclinacao de lado
  const dir=(px-ox)*Math.cos(h)-(pz-oz)*Math.sin(h)>=0?1:-1,mid=ground(px,pz),nose=ground(...at(dir>0?3.3:-3,0,h,px,pz)),rise=nose-mid,side=ground(...at(-2,1.2,h,px,pz))-ground(...at(-2,-1.2,h,px,pz));
- return rise<1.6&&rise>-2&&Math.abs(side)<1.3;
+ return corta?rise<2.8&&rise>-2.5&&Math.abs(side)<2.6:rise<1.6&&rise>-2&&Math.abs(side)<1.3;
 }
 // nivela a terra embaixo da lamina seguindo o plano das rodas
 function grade(){
@@ -12391,9 +12393,73 @@ function grade(){
   if(Math.abs(diff)<.025)continue;
   const v=T.MathUtils.clamp(baseHeight(nx,nz)-(now+diff),-4,4);edits.set(key(i,j),v);changed.push([i,j]);
  }
+ // abre o barranco na frente do bico, antes das rodas chegarem nele (so corta, nao aterra)
+ for(let a=1.4;a<=4.7;a+=.4)for(let l=-1.7;l<=1.7;l+=.4){
+  const [px,pz]=at(a,l),i=Math.round(px*2),j=Math.round(pz*2),nx=i*.5,nz=j*.5;
+  if(shedFloor131(nx,nz)||houseFloor263(nx,nz)>-1e9)continue;
+  const now=height(nx,nz),diff=yr+slope*(a+1.68)+Math.min(S.lift,.1)-now;
+  if(diff>-.06)continue;
+  edits.set(key(i,j),T.MathUtils.clamp(baseHeight(nx,nz)-(now+Math.max(diff,-.2)),-4,4));changed.push([i,j]);
+ }
  for(const [i,j] of changed)refresh(i,j);
  if(changed.length&&Math.random()<.25){const [px,pz]=at(1.2,(Math.random()-.5)*3);burst(px,height(px,pz)+.15,pz,oldPhone?3:7,false);}
 }
+// ---------- mato, arvores, rastro e terra ----------
+const local2=(px,pz)=>{const dx=px-S.x,dz=pz-S.z;return [dx*Math.cos(S.h)-dz*Math.sin(S.h),dx*Math.sin(S.h)+dz*Math.cos(S.h)];};
+const cortando=()=>S.lift<.2&&(S.v>.05||S.gas>.15);
+window.limpo39=new Set();window.limpoV39=0;
+let vegT=0,limpoT=0;
+function rocar(dt){
+ vegT+=dt;limpoT+=dt;if(vegT<.1)return;vegT=0;
+ const corta=cortando(),anda=Math.abs(S.v)>.05;if(!corta&&!anda)return;
+ const fx=Math.cos(S.h),fz=-Math.sin(S.h);
+ for(const c of chunks.values()){
+  for(const [list,erva] of [[c.p,false],[c.a,true]])for(const p of list){
+   if(p.dead||p.break261!==undefined||Math.abs(p.x-S.x)>6.5||Math.abs(p.z-S.z)>6.5)continue;
+   const [lx,lz]=local2(p.x,p.z);
+   if(corta&&lx>0&&lx<4.8&&Math.abs(lz)<2)startPlantBreak261(p,erva,S.h);
+   else if(anda&&lx>-3.9&&lx<4.2&&Math.abs(lz)<1.45&&(p.flat261||0)<.94){p.flat261=.94;p.dir=S.h;refreshPlant261(p,erva);}
+  }
+  if(corta)for(const g of c.rural.userData.bamboo283||[]){const a=g.userData.breakable;if(!g.visible||!a)continue;const [lx,lz]=local2(a.x,a.z);if(lx>0&&lx<4.8&&Math.abs(lz)<2)break237(c,g,fx,fz);}
+ }
+ if(corta){ // plantas espalhadas pelos graficos bonitos
+  const n=limpo39.size;for(let a=0;a<=4.8;a+=.4)for(let l=-2;l<=2;l+=.4){const [px,pz]=at(a,l);limpo39.add(Math.round(px*2)+','+Math.round(pz*2));}
+  if(limpo39.size!==n&&limpoT>.6){limpoT=0;limpoV39++;}
+ }
+}
+function derrubar(){
+ if(!cortando())return;
+ for(const t of trees){
+  if(t.dead)continue;const p=t.g.position;if(Math.abs(p.x-S.x)>t.h+6||Math.abs(p.z-S.z)>t.h+6)continue;
+  if(t.fall<=0){
+   const [lx,lz]=local2(p.x,p.z);if(!(lx>.6&&lx<4.7&&Math.abs(lz)<1.95))continue;
+   const lado=lz>=0?1:-1,dx=Math.sin(S.h)*lado+Math.cos(S.h)*.35,dz=Math.cos(S.h)*lado-Math.sin(S.h)*.35;
+   t.dir=Math.atan2(-dz,dx);t.fall=.21;t.stress=9;rootBall255(t);rootDirty210=true;felled++;t.projected103=false;t.g.visible=true;treeSound71(t,false);
+   burst(p.x,p.y+.8,p.z,oldPhone?8:18,true);
+  }else if(t.fall>1.15){ // tronco caido no caminho: a lamina arrebenta em lascas
+   const b=treeSegment136(t);let bate=false;for(let f=0;f<=1.001&&!bate;f+=.1){const [lx,lz]=local2(p.x+(b.x-p.x)*f,p.z+(b.z-p.z)*f);bate=lx>-.5&&lx<4.7&&Math.abs(lz)<1.8;}
+   if(!bate)continue;
+   for(let f=.1;f<1;f+=.25)burst(p.x+(b.x-p.x)*f,height(p.x+(b.x-p.x)*f,p.z+(b.z-p.z)*f)+.4,p.z+(b.z-p.z)*f,oldPhone?5:12,true);
+   foliageBurst261({x:b.x,z:b.z,h:1.3,dir:t.dir||0});t.dead=true;t.g.visible=false;t.projected103=false;rootDirty210=true;timberCache268.clear();
+  }
+ }
+}
+const torrao=Array.from({length:36},()=>{const m=new T.Mesh(new T.BoxGeometry(.1,.08,.09),new T.MeshStandardMaterial({color:0x7a4a2a,roughness:1}));m.visible=false;scene.add(m);return {m,v:new T.Vector3(),life:0};});
+const rastro=new T.InstancedMesh(new T.PlaneGeometry(.34,.42).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0x2a1a0e,transparent:true,opacity:.34,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),360);
+rastro.count=0;rastro.frustumCulled=false;rastro.name='Rastro39';scene.add(rastro);
+const marca=new T.Object3D(),nml=new T.Vector3(),cima=new T.Vector3(0,1,0),giroQ=new T.Quaternion();
+let passo=0,ri=0,ti=0,solta=0;
+function poeira(dt){
+ passo+=Math.abs(S.v)*dt;
+ if(passo>.44){passo=0;for(const l of [-1.04,1.04]){const [px,pz]=at(-2.4-Math.sign(S.v)*.4,l),y=height(px,pz);
+   nml.set(height(px-.25,pz)-height(px+.25,pz),.5,height(px,pz-.25)-height(px,pz+.25)).normalize();
+   marca.position.set(px,y+.025,pz);marca.quaternion.setFromUnitVectors(cima,nml).multiply(giroQ.setFromAxisAngle(cima,S.h));marca.updateMatrix();rastro.setMatrixAt(ri%360,marca.matrix);ri++;}
+  rastro.count=Math.min(ri,360);rastro.instanceMatrix.needsUpdate=true;}
+ if(Math.abs(S.v)>.5){solta+=dt*Math.abs(S.v)*5;const s=Math.sign(S.v);
+  while(solta>=1){solta--;const c=torrao[ti++%torrao.length],[px,pz]=at(-2.4-s*.62,(Math.random()<.5?-1:1)*(1.04+(Math.random()-.5)*.35));
+   c.m.position.set(px,height(px,pz)+.15,pz);c.v.set(-Math.cos(S.h)*s*(.6+Math.random()*1.4),1.2+Math.random()*1.8,Math.sin(S.h)*s*(.6+Math.random()*1.4));c.life=.6;c.m.visible=true;}}
+}
+function voa(dt){for(const c of torrao){if(!c.m.visible)continue;c.life-=dt;c.v.y-=8*dt;c.m.position.addScaledVector(c.v,dt);c.m.rotation.x+=dt*11;c.m.rotation.z+=dt*7;if(c.life<=0)c.m.visible=false;}}
 let snd=null;
 function engine(on,rpm){if(typeof ac==='undefined'||!ac)return;if(!snd){if(!on)return;const o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';f.type='lowpass';f.frequency.value=260;g.gain.value=0;o.connect(f);f.connect(g);g.connect(ac.destination);o.start();snd={o,g};}const t=ac.currentTime;snd.o.frequency.setTargetAtTime(34+rpm*34,t,.15);snd.g.gain.setTargetAtTime(on?.09:0,t,.15);}
 const seat=new T.Vector3();
@@ -12402,7 +12468,7 @@ function release(){for(const c of model.children)if(c.material===vidro)c.visible
 function dismount(){if(!S.riding)return;release();for(const s of [1,-1]){const [px,pz]=at(-.2,s*2.1);if(walkAllowedBase(px,pz)||s<0){x=px;z=pz;break;}}walkYaw130=S.h;man130.rotation.set(0,S.h,0);man130.position.set(x,ground(x,z),z);poseMan130('walk',0,0);}
 function ride(dt){
  const clamp=T.MathUtils.clamp;
- let input=clamp(Number(!!(keys.d||keys.ArrowRight))-Number(!!(keys.a||keys.ArrowLeft))+joyX+S.jx,-1,1),gas=clamp(Number(!!(keys.w||keys.ArrowUp))-Number(!!(keys.s||keys.ArrowDown))+joyY+S.jy,-1,1);
+ let input=clamp(Number(!!(keys.d||keys.ArrowRight))-Number(!!(keys.a||keys.ArrowLeft))+joyX+S.jx,-1,1),gas=clamp(Number(!!(keys.w||keys.ArrowUp))-Number(!!(keys.s||keys.ArrowDown))+joyY+S.jy,-1,1);S.gas=gas;
  // joystick da lamina: para cima levanta, para baixo desce; para os lados gira
  if(Math.abs(S.by)>.25)lift(S.by*dt*.55);if(Math.abs(S.bx)>.25)turn(-S.bx*dt*.8);
  if(Math.abs(input)<.12)input=0;if(Math.abs(gas)<.08)gas=0;
@@ -12411,9 +12477,11 @@ function ride(dt){
  const steps=Math.max(1,Math.ceil(Math.abs(S.v)*dt/.2));
  for(let i=0;i<steps&&Math.abs(S.v)>.02;i++){const h=dt/steps,nh=S.h-S.v*Math.tan(S.steer)/4.6*h,nx=S.x+Math.cos(nh)*S.v*h,nz=S.z-Math.sin(nh)*S.v*h;
   if(free(nx,nz,nh,S.x,S.z,S.h)){S.x=nx;S.z=nz;S.h=nh;}else{S.v=0;}}
- S.clock+=dt;if(S.lift<.2&&S.v>.12&&S.clock>.05){S.clock=0;grade();}
- S.spin-=S.v*dt/.66;for(const w of wheels)w.rotation.z=S.spin;for(const f of fronts)f.rotation.y=-S.steer;
+ S.clock+=dt;if(cortando()&&S.clock>.05){S.clock=0;grade();}
+ rocar(dt);derrubar();poeira(dt);voa(dt);
+ S.spin-=clamp(S.v*dt/.66,-.13,.13);for(const w of wheels)w.rotation.z=S.spin;for(const f of fronts)f.rotation.y=-S.steer;
  place(dt);x=S.x;z=S.z;heading=walkYaw130=S.h;
+ S.tremor=(S.tremor||0)+dt;model.position.y+=Math.abs(Math.sin(S.tremor*34))*.006+Math.min(1,Math.abs(S.v))*Math.abs(Math.sin(S.spin*3))*.018;
  model.updateMatrixWorld(true);poseMan130('seat');model.localToWorld(seat.set(-.14,1.98,0));man130.position.copy(seat);model.getWorldQuaternion(man130.quaternion);man130.visible=!first;
  for(const c of model.children)if(c.material===vidro)c.visible=!first;
  engine(true,Math.abs(gas));
@@ -12425,8 +12493,8 @@ function ride(dt){
  else{const d=clamp(dist,8,18),e=clamp(el,.3,1.1);let cx=x+Math.sin(az)*Math.cos(e)*d,cz=z+Math.cos(az)*Math.cos(e)*d,cy=Math.max(y+2+Math.sin(e)*d,height(cx,cz)+.5);
   if(x>-34&&x<-10&&Math.abs(z+17)<14){cx=Math.max(-33.6,cx);cz=clamp(cz,-30.5,-3.5);cy=Math.min(cy,10.15);}cam.position.set(cx,cy,cz);cam.lookAt(x,y+1.8,z);}
  if(ac){const t=ac.currentTime;updateRealMotor70(t,0,0,0,false,false,0,0);if(gain)gain.gain.setTargetAtTime(0,t,.15);for(const k of ['diesel','tracks','hydraulic','soil'])if(layers[k])layers[k].gain.setTargetAtTime(0,t,.12);}
- refreshMotor73();updateSmoke146(dt);updateBananas149(dt);updateFragments(dt);updateMud118(dt);animateRural(dt);updateWorld152(dt);settleBucket117(dt);updateLogs(dt);missionFrame(dt);refreshWater(dt);
- const msg='Motoniveladora • '+Math.round(Math.abs(S.v)*3.6)+' km/h'+(S.lift<.2?' • lâmina '+(S.lift<0?'':'+')+Math.round(S.lift*100)+' cm':' • lâmina alta')+' • giro '+Math.round((S.ang-ANG)*57.3)+'°';if(status.textContent!==msg)status.textContent=msg;
+ refreshMotor73();updateTrees136(dt);updateSmoke146(dt);updateBananas149(dt);updateFragments(dt);updateMud118(dt);animateRural(dt);updateWorld152(dt);settleBucket117(dt);updateLogs(dt);missionFrame(dt);refreshWater(dt);
+ const msg='Motoniveladora • '+Math.round(Math.abs(S.v)*3.6)+' km/h'+(S.lift<.2?' • lâmina '+(S.lift<0?'':'+')+Math.round(S.lift*100)+' cm':' • lâmina alta (baixe para cortar)')+' • giro '+Math.round((S.ang-ANG)*57.3)+'°';if(status.textContent!==msg)status.textContent=msg;
  updateInteract130();mode130.textContent='Patrol';weatherFrame(dt);cab280(dt);spatial71();drawMap(dt);fogCenter.value.set(x,0,z);updateFakeShadows196();renderRural215();
 }
 
